@@ -725,7 +725,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     }).join('');
   }
 
-  async function run(correction) {
+  async function run(correction, auto) {
     if (S.busy) { flashBusy(); return; }
     var task = taskText();
     if (!task) { status('#status', 'اكتب المهمة الأول في الخانة اللي فوق.', true); return; }
@@ -768,6 +768,17 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     renderAttempts();
     startCd();
     endRun(tok);
+
+    /* لو الفشل الوحيد غلط جافاسكريبت، بنصلحه مرة واحدة تلقائياً بدل ما نستنى المستخدم */
+    if (!res.pass && !auto && !correction && (res.failed || []).length === 1 && res.failed[0] === 'no_js_errors') {
+      var fixText = 'الحكم شغّل الصفحة في متصفح حقيقي ولقى غلط جافاسكريبت: ' + detailOf(res, 'no_js_errors') + ' — صلّحه وخلي الصفحة تشتغل من غير أخطاء.';
+      while (left() > 0) {
+        status('#status', 'بنستنى الخدمة المجانية ' + Math.ceil(left() / 1000) + ' ثانية وبعدين نصلّح غلط الجافاسكريبت تلقائياً…');
+        await new Promise(function (r) { setTimeout(r, 1000); });
+      }
+      status('#status', 'بنصلّح غلط الجافاسكريبت تلقائياً…');
+      return run(fixText, true);
+    }
   }
 
   async function judgeMine() {
