@@ -78,10 +78,12 @@ nav button.on{color:var(--acc);background:var(--bg)}
 <main>
   <section id="view-train">
     <div class="card">
-      <h2>المهمة</h2>
-      <p class="small dim">صفحة فيها رقم وزر، كل دوسة تزوّد الرقم واحد، ومفيش سقف. الحكم بيختبر القواعد دي بالأرقام.</p>
+      <h2>اكتب المهمة</h2>
+      <p class="small dim">اكتب اللي عايزه بكلامك. الموديل بياخد كلامك زي ما هو، والحكم بيفتح الصفحة اللي بيرجّعها ويختبرها في متصفحك.</p>
+      <label for="task">المهمة</label>
+      <textarea id="task" rows="3" placeholder="مثال: موقع ألعاب فيه 3 أزرار، كل زر بيفتح لعبة صغيرة"></textarea>
       <label for="extra">حاجة زيادة عايزها؟ (اختياري)</label>
-      <textarea id="extra" rows="2" placeholder="مثال: الزر أخضر والرقم كبير"></textarea>
+      <textarea id="extra" rows="2" placeholder="مثال: الخلفية زرقاء وفيه 3 أزرار"></textarea>
       <button class="btn" id="btnRun" type="button">خليه يكتب</button>
       <div id="cd" class="status"></div>
       <div id="status" class="status"></div>
@@ -109,7 +111,12 @@ nav button.on{color:var(--acc);background:var(--bg)}
     </div>
 
     <div class="card">
-      <details><summary>الحكم بيختبر إيه؟</summary><ol class="small dim" id="checkList"></ol></details>
+      <h2>اللي هيتفحص</h2>
+      <ul class="checks" id="checkList"></ul>
+      <p class="small dim" id="checkNote"></p>
+    </div>
+
+    <div class="card">
       <details><summary>مين بيكتب الكود وفين</summary>
         <p class="small dim">gpt-oss-20b على خدمة مجانية مفتوحة، من غير مفتاح ولا كارت ولا سيرفر بتاعنا. الحد: رد واحد كل 45 ثانية، والصفحة فيها عدّاد.</p>
         <p class="small dim">الحكم بيشتغل جوه تليفونك في إطار مقفول ما يقدرش يلمس الصفحة دي.</p>
@@ -242,76 +249,101 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   <button type="button" data-view="feed">الشغل</button>
 </nav>
 
-<script>window.__BO_JUDGE_SRC = "/* \u0628\u0648 \u0644\u0627\u064a\u0643\u064a \u2014 \u0627\u0644\u062d\u0643\u0645. \u0646\u0641\u0633 \u0627\u0644\u064013 \u0641\u062d\u0635 \u0628\u062a\u0627\u0639\u0629 checker.mjs\u060c \u0628\u0633 \u062c\u0648\u0647 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644.\n   \u0628\u064a\u062d\u0645\u0651\u0644 \u0643\u0648\u062f \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0641\u064a \u0625\u0637\u0627\u0631 \u0645\u0642\u0641\u0648\u0644\u060c \u0628\u064a\u062f\u0648\u0633 \u062f\u0648\u0633 \u062d\u0642\u064a\u0642\u064a \u0628\u0627\u0644\u0645\u0627\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u060c\n   \u0648\u0628\u064a\u0642\u0631\u0627 \u0627\u0644\u0631\u0642\u0645 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u0646\u062c\u062d \u0644\u0623\u0646 \u062d\u062f \u0642\u0627\u0644 \u0625\u0646\u0647\u0627 \u0646\u0627\u062c\u062d\u0629. */\n(function () {\n  'use strict';\n  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };\n\n  function probe(doc, win) {\n    var vis = function (el) {\n      var r = el.getBoundingClientRect(), cs = win.getComputedStyle(el);\n      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity || '1') > 0.05;\n    };\n    var box = function (el) { var r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };\n    var btns = [].filter.call(doc.querySelectorAll('button,[role=button],input[type=button],input[type=submit]'), vis);\n    var buttons = btns.map(function (b) {\n      return { tag: b.tagName, label: (b.innerText || b.value || '').trim().slice(0, 40), disabled: !!b.disabled, rect: box(b), fs: parseFloat(win.getComputedStyle(b).fontSize) || 0 };\n    });\n    var numbers = [], all = doc.querySelectorAll('body *');\n    for (var i = 0; i < all.length; i++) {\n      var el = all[i];\n      if (el.closest('button,[role=button],input,textarea,select')) continue;\n      if (!vis(el)) continue;\n      var t = (el.textContent || '').trim(), mode = null, val = null;\n      if (/^-?\\d+$/.test(t)) { mode = 'alone'; val = parseInt(t, 10); }\n      else if (t.length <= 30 && /(-?\\d+)$/.test(t) && !/\\d.*\\d/.test(t.replace(/^[^\\d-]*/, ''))) { mode = 'labelled'; val = parseInt(t.match(/(-?\\d+)$/)[1], 10); }\n      if (mode === null) continue;\n      var kids = el.children, skip = false;\n      for (var k = 0; k < kids.length; k++) { if (/^-?\\d+$/.test((kids[k].textContent || '').trim())) { skip = true; break; } }\n      if (skip) continue;\n      numbers.push({ tag: el.tagName, value: val, mode: mode, rect: box(el), fs: parseFloat(win.getComputedStyle(el).fontSize) || 0 });\n    }\n    var bodyText = doc.body ? (doc.body.innerText || '').trim() : '';\n    var big = false, all2 = doc.querySelectorAll('body *');\n    for (var j = 0; j < all2.length; j++) { var r2 = all2[j].getBoundingClientRect(); if (vis(all2[j]) && r2.width * r2.height > 400) { big = true; break; } }\n    return { bodyLen: bodyText.length, bodyText: bodyText.slice(0, 120), big: big, buttons: buttons, numbers: numbers };\n  }\n\n  function pick(p) {\n    return p.numbers.slice().sort(function (a, b) { return (b.fs - a.fs) || (b.rect.w * b.rect.h - a.rect.w * a.rect.h); })[0];\n  }\n\n  function clickAt(doc, win, x, y) {\n    var el = doc.elementFromPoint(x, y) || doc.body;\n    var base = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: win, button: 0, buttons: 1, detail: 1 };\n    var seq = [];\n    if (win.PointerEvent) {\n      seq.push([win.PointerEvent, 'pointerover', { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true }]);\n      seq.push([win.PointerEvent, 'pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }]);\n    }\n    seq.push([win.MouseEvent, 'mousedown', base]);\n    if (win.PointerEvent) seq.push([win.PointerEvent, 'pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 0 }]);\n    seq.push([win.MouseEvent, 'mouseup', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: win, button: 0, buttons: 0, detail: 1 }]);\n    seq.push([win.MouseEvent, 'click', base]);\n    for (var i = 0; i < seq.length; i++) { try { el.dispatchEvent(new seq[i][0](seq[i][1], seq[i][2])); } catch (e) {} }\n  }\n\n  async function runChecks(doc, win, W, H) {\n    var checks = [];\n    function add(name, ar, ok, detail) { checks.push({ name: name, ar: ar, ok: !!ok, detail: detail }); return ok; }\n    function finish() {\n      var failed = checks.filter(function (c) { return !c.ok; });\n      var pass = failed.length === 0;\n      var reason = pass ? ('\u0646\u062c\u062d \u0641\u064a ' + checks.length + ' \u0641\u062d\u0635 \u0645\u0646 ' + checks.length)\n        : ('\u0641\u0634\u0644 \u0641\u064a ' + failed.length + ' \u0645\u0646 ' + checks.length + ' \u0641\u062d\u0635\u061b \u0623\u0648\u0644 \u0648\u0627\u062d\u062f\u0629: ' + failed[0].ar + ' \u2014 ' + failed[0].detail);\n      return { pass: pass, checks: checks, reason: reason, failed: failed.map(function (f) { return f.name; }) };\n    }\n\n    add('page_loads', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0628\u062a\u0641\u062a\u062d', true, '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u062a\u0641\u062a\u062d\u062a (readyState: ' + (doc.readyState || '?') + ')');\n    var p;\n    try { p = probe(doc, win); } catch (e) { p = { bodyLen: 0, big: false, buttons: [], numbers: [] }; }\n    add('page_renders', '\u0641\u064a \u062d\u0627\u062c\u0629 \u0638\u0627\u0647\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629', p.bodyLen > 0 && p.big,\n      p.bodyLen > 0 ? ('\u0641\u064a\u0647 \u0646\u0635 \u0638\u0627\u0647\u0631 (' + p.bodyLen + ' \u062d\u0631\u0641): ' + p.bodyText.slice(0, 40)) : '\u0627\u0644\u0634\u0627\u0634\u0629 \u0641\u0627\u0636\u064a\u0629\u060c \u0645\u0641\u064a\u0634 \u0623\u064a \u0646\u0635 \u0638\u0627\u0647\u0631');\n\n    var errs = [];\n    try { errs = win.__boErrs || []; } catch (e) {}\n    add('no_load_errors', '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u062c\u0627\u0641\u0627\u0633\u0643\u0631\u064a\u0628\u062a', errs.length === 0, errs.length ? ('\u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629: ' + String(errs[0]).slice(0, 120)) : '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637');\n\n    var btnOk = add('button_present', '\u0641\u064a\u0647 \u0632\u0631', p.buttons.length >= 1,\n      p.buttons.length ? ('\u0644\u0642\u064a\u062a ' + p.buttons.length + ' \u0632\u0631: ' + p.buttons.map(function (b) { return '\"' + b.label + '\"'; }).join(', ')) : '\u0645\u0641\u064a\u0634 \u0623\u064a \u0632\u0631 \u0638\u0627\u0647\u0631 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062d\u0629');\n    if (!btnOk) return finish();\n\n    var btn = p.buttons.slice().sort(function (a, b) { return (b.rect.w * b.rect.h) - (a.rect.w * a.rect.h); })[0];\n    var inView = btn.rect.x >= 0 && btn.rect.y >= 0 && btn.rect.x + btn.rect.w <= W + 1 && btn.rect.y + btn.rect.h <= H + 1;\n    add('button_phone_sized', '\u0627\u0644\u0632\u0631 \u0643\u0628\u064a\u0631 \u0648\u0645\u0638\u0628\u0648\u0637 \u0644\u0644\u0625\u0635\u0628\u0639', btn.rect.w >= 44 && btn.rect.h >= 44 && inView,\n      '\u0627\u0644\u0632\u0631 ' + Math.round(btn.rect.w) + '\u00d7' + Math.round(btn.rect.h) + ' \u0628\u0643\u0633\u0644 \u0641\u064a \u0645\u0643\u0627\u0646\u0647 (' + Math.round(btn.rect.x) + ',' + Math.round(btn.rect.y) + ') \u0641\u064a \u0634\u0627\u0634\u0629 ' + W + '\u00d7' + H + '\u061b \u0627\u0644\u0645\u0637\u0644\u0648\u0628 44\u00d744 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0648\u062c\u0648\u0627\u0647 \u0627\u0644\u0634\u0627\u0634\u0629' + (inView ? '' : ' \u2014 \u0627\u0644\u0632\u0631 \u062e\u0627\u0631\u062c \u0627\u0644\u0634\u0627\u0634\u0629'));\n    add('button_enabled', '\u0627\u0644\u0632\u0631 \u0634\u063a\u0627\u0644 \u0645\u0634 \u0645\u0642\u0641\u0648\u0644', !btn.disabled, btn.disabled ? '\u0627\u0644\u0632\u0631 \u0645\u0642\u0641\u0648\u0644 (disabled)' : '\u0627\u0644\u0632\u0631 \u0634\u063a\u0627\u0644');\n\n    var num = pick(p);\n    var numOk = add('number_shown', '\u0641\u064a\u0647 \u0631\u0642\u0645 \u0638\u0627\u0647\u0631', !!num,\n      num ? ('\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0638\u0627\u0647\u0631: ' + num.value + ' \u0628\u062e\u0637 ' + Math.round(num.fs) + ' \u0628\u0643\u0633\u0644') : '\u0645\u0641\u064a\u0634 \u0631\u0642\u0645 \u0638\u0627\u0647\u0631 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062d\u0629\u060c \u0627\u0644\u0639\u062f\u0627\u062f \u0645\u0644\u0648\u0634 \u062d\u0627\u062c\u0629 \u064a\u0639\u0631\u0636\u0647\u0627');\n    if (!numOk) return finish();\n\n    try { win.__boMarker = 1; } catch (e) {}\n    var idleA = pick(probe(doc, win));\n    await sleep(1200);\n    var idleB = pick(probe(doc, win));\n    add('number_idle_stable', '\u0627\u0644\u0631\u0642\u0645 \u0645\u0634 \u0628\u064a\u062a\u062d\u0631\u0643 \u0644\u0648\u062d\u062f\u0647', idleA && idleB && idleA.value === idleB.value,\n      (idleA && idleB) ? (idleA.value === idleB.value ? ('\u0641\u0636\u0644 ' + idleA.value + ' \u062b\u0627\u0646\u064a\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 \u063a\u064a\u0631 \u062f\u0648\u0633') : ('\u0627\u0644\u0631\u0642\u0645 \u0627\u062a\u063a\u064a\u0631 \u0644\u0648\u062d\u062f\u0647 \u0645\u0646 ' + idleA.value + ' \u0644\u0640 ' + idleB.value + ' \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u062f\u0648\u0633\u0629')) : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0648\u0647\u0648 \u0633\u0627\u0643\u062a');\n\n    var cx = btn.rect.x + btn.rect.w / 2, cy = btn.rect.y + btn.rect.h / 2;\n    var start = idleB ? idleB.value : num.value;\n    clickAt(doc, win, cx, cy);\n    await sleep(120);\n    var after1 = pick(probe(doc, win));\n    add('click_adds_one', '\u0627\u0644\u062f\u0648\u0633\u0629 \u0628\u062a\u0632\u0648\u0651\u062f \u0648\u0627\u062d\u062f', after1 && after1.value === start + 1,\n      after1 ? ('\u0628\u0639\u062f \u062f\u0648\u0633\u0629 \u0648\u0627\u062d\u062f\u0629: ' + start + ' \u2190 ' + after1.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 1) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633\u0629');\n\n    for (var i = 0; i < 3; i++) { clickAt(doc, win, cx, cy); await sleep(90); }\n    var after4 = pick(probe(doc, win));\n    add('click_adds_one_repeatedly', '\u0643\u0644 \u062f\u0648\u0633\u0629 \u0628\u062a\u0632\u0648\u0651\u062f \u0648\u0627\u062d\u062f', after4 && after4.value === start + 4,\n      after4 ? ('\u0628\u0639\u062f 4 \u062f\u0648\u0633\u0627\u062a: ' + start + ' \u2190 ' + after4.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 4) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633\u0627\u062a');\n\n    for (var m = 0; m < 120; m++) { clickAt(doc, win, cx, cy); await sleep(6); }\n    var afterMany = pick(probe(doc, win));\n    add('counter_has_no_cap', '\u0645\u0641\u064a\u0634 \u0633\u0642\u0641 \u0644\u0644\u0631\u0642\u0645', afterMany && afterMany.value === start + 124,\n      afterMany ? ('\u0628\u0639\u062f 124 \u062f\u0648\u0633\u0629: ' + start + ' \u2190 ' + afterMany.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 124) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u062f\u0648\u0633\u0627\u062a \u0643\u062a\u064a\u0631');\n\n    await sleep(700);\n    var afterStop = pick(probe(doc, win));\n    add('number_stable_after_clicks', '\u0627\u0644\u0631\u0642\u0645 \u0628\u064a\u062b\u0628\u062a \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633', afterMany && afterStop && afterMany.value === afterStop.value,\n      (afterMany && afterStop) ? (afterMany.value === afterStop.value ? ('\u062b\u0628\u062a \u0639\u0644\u0649 ' + afterStop.value + ' \u0628\u0639\u062f \u0645\u0627 \u0628\u0637\u0651\u0644\u0646\u0627 \u062f\u0648\u0633') : ('\u0641\u0636\u0644 \u0628\u064a\u062a\u062d\u0631\u0643 \u0628\u0639\u062f \u0645\u0627 \u0628\u0637\u0651\u0644\u0646\u0627 \u062f\u0648\u0633: ' + afterMany.value + ' \u2190 ' + afterStop.value)) : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649');\n\n    var mk = null;\n    try { mk = win.__boMarker; } catch (e) {}\n    add('page_not_reloaded', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0628\u0639\u062a\u0634 \u0646\u0641\u0633\u0647\u0627', mk === 1, mk === 1 ? '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0627 \u0639\u0645\u0644\u062a\u0634 \u0631\u064a\u0644\u0648\u062f \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635' : '\u0627\u0644\u0635\u0641\u062d\u0629 \u0639\u0645\u0644\u062a \u0631\u064a\u0644\u0648\u062f \u0623\u0648 \u0645\u0634\u064a\u062a \u0645\u0646 \u0645\u0643\u0627\u0646\u0647\u0627 \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635');\n\n    return finish();\n  }\n\n  async function runSelf(id) {\n    await sleep(550);\n    var out;\n    try { out = await runChecks(document, window, window.innerWidth, window.innerHeight); }\n    catch (e) {\n      out = { pass: false, checks: [{ name: 'judge_crash', ar: '\u0627\u0644\u062d\u0643\u0645 \u0646\u0641\u0633\u0647 \u0648\u0642\u0639', ok: false, detail: String((e && e.message) || e) }],\n        reason: '\u0627\u0644\u062d\u0643\u0645 \u0648\u0642\u0639: ' + String((e && e.message) || e), failed: ['judge_crash'] };\n    }\n    try { parent.postMessage({ type: 'bo-judge', id: id, result: out }, '*'); } catch (e) {}\n  }\n\n  window.BoJudge = { runChecks: runChecks, runSelf: runSelf };\n})();\n";
+<script>window.__BO_JUDGE_SRC = "/* \u0628\u0648 \u0644\u0627\u064a\u0643\u064a \u2014 \u0627\u0644\u062d\u0643\u0645 \u0627\u0644\u0639\u0627\u0645. \u0628\u064a\u0641\u062a\u062d \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0643\u062a\u0628\u0647\u0627 \u0641\u064a \u0625\u0637\u0627\u0631 \u0645\u0642\u0641\u0648\u0644\u060c\n   \u0628\u064a\u0642\u064a\u0633 \u062d\u0627\u062c\u0627\u062a \u0645\u064a\u0643\u0627\u0646\u064a\u0643\u064a\u0629 (\u0628\u062a\u0641\u062a\u062d\u060c \u0628\u062a\u0638\u0647\u0631\u060c \u0645\u0641\u064a\u0634 \u063a\u0644\u0637\u060c meta viewport\u060c \u0645\u0641\u064a\u0634 \u0633\u0643\u0631\u0648\u0644 \u0623\u0641\u0642\u064a\u060c\n   \u0643\u0644 \u0639\u0646\u0635\u0631 \u0628\u064a\u062a\u0644\u0645\u0633 44\u00d744\u060c \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u063a\u064a\u0631 \u0644\u0648\u062d\u062f\u0647\u0627\u060c \u0645\u0628\u0639\u062a\u0634 \u0646\u0641\u0633\u0647\u0627)\u060c\n   \u0648\u0628\u064a\u062e\u062a\u0628\u0631 \u0627\u0644\u0644\u064a \u064a\u0642\u062f\u0631 \u064a\u062a\u0623\u0643\u062f \u0645\u0646\u0647 \u0645\u0646 \u0643\u0644\u0627\u0645 \u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u0647\u0645\u0629. \u0627\u0644\u0644\u064a \u0645\u0634 \u0642\u0627\u062f\u0631 \u064a\u062a\u0623\u0643\u062f \u0645\u0646\u0647 \u0628\u064a\u0642\u0648\u0644\u0647 \u0635\u0631\u064a\u062d. */\n(function () {\n  'use strict';\n  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };\n  var SEL = 'button,[role=button],a[href],input,select,textarea,summary,[onclick]';\n\n  function shown(el, win) {\n    var r = el.getBoundingClientRect();\n    if (!(r.width > 0 && r.height > 0)) return null;\n    var cs = win.getComputedStyle(el);\n    if (cs.visibility === 'hidden' || cs.display === 'none' || !(parseFloat(cs.opacity || '1') > 0.05)) return null;\n    return { x: r.x, y: r.y, w: r.width, h: r.height, cs: cs };\n  }\n\n  function countKind(doc, kind) {\n    if (kind === 'button') return doc.querySelectorAll('button,[role=button],input[type=button],input[type=submit]').length;\n    if (kind === 'link') return doc.querySelectorAll('a[href]').length;\n    if (kind === 'input') return doc.querySelectorAll('input,textarea,select').length;\n    if (kind === 'img') return doc.querySelectorAll('img,svg,picture').length;\n    return 0;\n  }\n\n  function hue(rgb) {\n    var r = rgb[0], g = rgb[1], b = rgb[2], max = Math.max(r, g, b), min = Math.min(r, g, b);\n    if (max - min < 28) return max > 200 ? 'white' : (max < 70 ? 'black' : 'gray');\n    if (r >= g && r >= b) return (g > 150 && b < 120) ? 'yellow' : (g > 90 ? 'orange' : 'red');\n    if (g >= r && g >= b) return 'green';\n    if (r > 120 && b > 120) return 'purple';\n    return 'blue';\n  }\n\n  function parseRgb(s) {\n    var m = /rgba?\\(([^)]+)\\)/.exec(String(s || ''));\n    if (!m) return null;\n    var p = m[1].split(',').map(function (x) { return parseFloat(x); });\n    if (p.length < 3 || p[3] === 0) return null;\n    return [p[0], p[1], p[2]];\n  }\n\n  function colorSeen(doc, win, want) {\n    var all = doc.querySelectorAll('body *'), i;\n    for (i = 0; i < all.length; i++) {\n      var el = all[i], s = shown(el, win);\n      if (!s) continue;\n      var fg = parseRgb(s.cs.color), bg = parseRgb(s.cs.backgroundColor);\n      if (fg && hue(fg) === want) return true;\n      if (bg && hue(bg) === want) return true;\n    }\n    return false;\n  }\n\n  function snapshot(doc) {\n    var t = '';\n    if (doc.body) {\n      var c = doc.body.cloneNode(true);\n      [].forEach.call(c.querySelectorAll('script,style,noscript'), function (e) { if (e.parentNode) e.parentNode.removeChild(e); });\n      t = (c.textContent || '');\n    }\n    var v = [].map.call(doc.querySelectorAll('input,textarea,select'), function (e) { return String(e.value || ''); }).join('|');\n    return t + '||' + v;\n  }\n\n  async function runChecks(doc, win, W, H, spec) {\n    spec = spec || {};\n    var checks = [];\n    function add(name, ar, ok, detail, neutral) {\n      checks.push({ name: name, ar: ar, ok: ok === null ? null : !!ok, detail: detail, neutral: !!neutral });\n      return ok;\n    }\n    function finish() {\n      var failed = checks.filter(function (c) { return c.ok === false; });\n      var passed = checks.filter(function (c) { return c.ok === true; });\n      var unchecked = checks.filter(function (c) { return c.ok === null; });\n      var pass = failed.length === 0;\n      var reason;\n      if (pass) {\n        reason = '\u0646\u062c\u062d \u0641\u064a ' + passed.length + ' \u0641\u062d\u0635';\n        if (unchecked.length) reason += ' \u00b7 ' + unchecked.length + ' \u062d\u0627\u062c\u0629 \u0645\u0646 \u0643\u0644\u0627\u0645\u0643 \u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062a\u0623\u0643\u062f \u0645\u0646\u0647\u0627 \u0628\u0646\u0641\u0633\u064a';\n      } else {\n        reason = '\u0641\u0634\u0644 \u0641\u064a ' + failed.length + ' \u0645\u0646 ' + checks.length + ' \u0641\u062d\u0635\u061b \u0623\u0648\u0644 \u0648\u0627\u062d\u062f\u0629: ' + failed[0].ar + ' \u2014 ' + failed[0].detail;\n      }\n      return { pass: pass, checks: checks, reason: reason, failed: failed.map(function (f) { return f.name; }), unchecked: unchecked.length };\n    }\n\n    add('page_loads', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0628\u062a\u0641\u062a\u062d', true, '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u062a\u0641\u062a\u062d\u062a (readyState: ' + (doc.readyState || '?') + ')');\n\n    var bodyText = '';\n    if (doc.body) {\n      var clone = doc.body.cloneNode(true);\n      [].forEach.call(clone.querySelectorAll('script,style,noscript'), function (e) { if (e.parentNode) e.parentNode.removeChild(e); });\n      bodyText = (clone.innerText || clone.textContent || '').trim();\n    }\n    var anyBig = false;\n    var els = doc.querySelectorAll('body *');\n    for (var i = 0; i < els.length; i++) {\n      var s = shown(els[i], win);\n      if (s && s.w * s.h > 400) { anyBig = true; break; }\n    }\n    add('page_renders', '\u0641\u064a \u062d\u0627\u062c\u0629 \u0638\u0627\u0647\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629', bodyText.length > 0 && anyBig,\n      bodyText.length ? ('\u0641\u064a\u0647 \u0646\u0635 \u0638\u0627\u0647\u0631 (' + bodyText.length + ' \u062d\u0631\u0641): ' + bodyText.slice(0, 40)) : '\u0627\u0644\u0634\u0627\u0634\u0629 \u0641\u0627\u0636\u064a\u0629\u060c \u0645\u0641\u064a\u0634 \u0623\u064a \u0646\u0635 \u0638\u0627\u0647\u0631');\n\n    var errs = [];\n    try { errs = win.__boErrs || []; } catch (e) {}\n    add('no_js_errors', '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u062c\u0627\u0641\u0627\u0633\u0643\u0631\u064a\u0628\u062a', errs.length === 0,\n      errs.length ? ('\u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629: ' + String(errs[0]).slice(0, 140)) : '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637');\n\n    var vm = doc.querySelector('meta[name=\"viewport\"]');\n    add('viewport_meta', '\u0641\u064a\u0647\u0627 meta viewport', !!vm,\n      vm ? ('meta viewport \u0645\u0648\u062c\u0648\u062f: ' + String(vm.getAttribute('content') || '').slice(0, 80)) : '\u0645\u0641\u064a\u0634 <meta name=\"viewport\">\u060c \u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0634 \u0647\u062a\u062a\u0638\u0628\u0637 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644');\n\n    var sw = doc.documentElement.scrollWidth || 0;\n    add('no_hscroll', '\u0645\u0641\u064a\u0634 \u0633\u0643\u0631\u0648\u0644 \u0623\u0641\u0642\u064a \u0639\u0644\u0649 \u0634\u0627\u0634\u0629 412', sw <= W + 1,\n      '\u0639\u0631\u0636 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 ' + sw + ' \u0628\u0643\u0633\u0644 \u0641\u064a \u0634\u0627\u0634\u0629 ' + W + ' \u0628\u0643\u0633\u0644' + (sw > W + 1 ? ' \u2014 \u0627\u0644\u0635\u0641\u062d\u0629 \u0623\u0639\u0631\u0636 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u0640 ' + (sw - W) + ' \u0628\u0643\u0633\u0644' : ''));\n\n    var inter = [].slice.call(doc.querySelectorAll(SEL));\n    var small = [], outside = [], visCount = 0;\n    for (var j = 0; j < inter.length; j++) {\n      var el = inter[j], g = shown(el, win);\n      if (!g) continue;\n      visCount++;\n      var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.tagName || '').trim().slice(0, 24);\n      if (g.w < 44 || g.h < 44) small.push('\"' + label + '\" ' + Math.round(g.w) + '\u00d7' + Math.round(g.h));\n      if (g.x < -1 || g.y < -1 || g.x + g.w > W + 1) outside.push('\"' + label + '\" \u0639\u0646\u062f ' + Math.round(g.x));\n    }\n    add('controls_sized', '\u0643\u0644 \u0639\u0646\u0635\u0631 \u0628\u064a\u062a\u0644\u0645\u0633 44\u00d744 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644', inter.length === 0 ? true : small.length === 0,\n      inter.length === 0 ? '\u0645\u0641\u064a\u0634 \u0639\u0646\u0627\u0635\u0631 \u0628\u064a\u062a\u0644\u0645\u0633 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629' :\n        (small.length ? (small.length + ' \u0639\u0646\u0635\u0631 \u0623\u0635\u063a\u0631 \u0645\u0646 44\u00d744: ' + small.slice(0, 3).join('\u060c ')) : ('\u0643\u0644 ' + visCount + ' \u0639\u0646\u0635\u0631 \u0638\u0627\u0647\u0631 44\u00d744 \u0623\u0648 \u0623\u0643\u0628\u0631')));\n    add('controls_in_view', '\u0643\u0644 \u0639\u0646\u0635\u0631 \u0628\u064a\u062a\u0644\u0645\u0633 \u062c\u0648\u0627\u0647 \u0627\u0644\u0634\u0627\u0634\u0629', outside.length === 0,\n      outside.length ? (outside.length + ' \u0639\u0646\u0635\u0631 \u062e\u0627\u0631\u062c \u0627\u0644\u0634\u0627\u0634\u0629 \u0623\u0641\u0642\u064a\u0627\u064b: ' + outside.slice(0, 3).join('\u060c ')) : '\u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0635\u0631 \u062c\u0648\u0647 \u0639\u0631\u0636 \u0627\u0644\u0634\u0627\u0634\u0629');\n\n    try { win.__boMarker = 1; } catch (e) {}\n\n    if (spec.allowAuto) {\n      add('nothing_auto', '\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u063a\u064a\u0631 \u0644\u0648\u062d\u062f\u0647\u0627', null,\n        '\u0627\u0644\u0645\u0647\u0645\u0629 \u0637\u0644\u0628\u062a \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u062d\u0631\u0643 \u0644\u0648\u062d\u062f\u0647\u0627\u060c \u0641\u0627\u0644\u0641\u062d\u0635 \u062f\u0647 \u0645\u0634 \u0628\u064a\u062a\u0637\u0628\u0642', true);\n    } else {\n      var snapA = snapshot(doc);\n      await sleep(1300);\n      var snapB = snapshot(doc);\n      add('nothing_auto', '\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u063a\u064a\u0631 \u0644\u0648\u062d\u062f\u0647\u0627', snapA === snapB,\n        snapA === snapB ? '\u0641\u0636\u0644 \u062b\u0627\u0628\u062a 1.3 \u062b\u0627\u0646\u064a\u0629 \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u0644\u0645\u0633' : '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u062a\u063a\u064a\u0631\u062a \u0644\u0648\u062d\u062f\u0647\u0627 \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u0644\u0645\u0633');\n    }\n\n    var mk = null;\n    try { mk = win.__boMarker; } catch (e) {}\n    add('no_reload', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0628\u0639\u062a\u0634 \u0646\u0641\u0633\u0647\u0627', mk === 1,\n      mk === 1 ? '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0627 \u0639\u0645\u0644\u062a\u0634 \u0631\u064a\u0644\u0648\u062f \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635' : '\u0627\u0644\u0635\u0641\u062d\u0629 \u0639\u0645\u0644\u062a \u0631\u064a\u0644\u0648\u062f \u0623\u0648 \u0645\u0634\u064a\u062a \u0645\u0646 \u0645\u0643\u0627\u0646\u0647\u0627 \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635');\n\n    var counts = spec.counts || [];\n    for (var c = 0; c < counts.length; c++) {\n      var want = counts[c];\n      var got = countKind(doc, want.kind);\n      add('req_count_' + c, '\u0637\u0644\u0628\u0643: ' + want.words, got >= want.n,\n        '\u0644\u0642\u064a\u062a ' + got + ' ' + want.label + ' \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + want.n + ' \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644');\n    }\n\n    var kws = spec.keywords || [];\n    for (var k = 0; k < kws.length; k++) {\n      var kw = kws[k];\n      var has = bodyText.indexOf(kw) !== -1 || (doc.documentElement.innerHTML || '').indexOf(kw) !== -1;\n      add('req_word_' + k, '\u0637\u0644\u0628\u0643: \u0643\u0644\u0645\u0629 \"' + kw + '\"', has, has ? '\u0627\u0644\u0643\u0644\u0645\u0629 \u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629' : '\u0645\u0634 \u0644\u0627\u0642\u064a \u0627\u0644\u0643\u0644\u0645\u0629 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629');\n    }\n\n    var cols = spec.colors || [];\n    for (var m = 0; m < cols.length; m++) {\n      var col = cols[m];\n      var seen = colorSeen(doc, win, col.key);\n      add('req_color_' + m, '\u0637\u0644\u0628\u0643: \u0644\u0648\u0646 ' + col.words, seen, seen ? '\u0627\u0644\u0644\u0648\u0646 \u0638\u0627\u0647\u0631 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629' : '\u0645\u0641\u064a\u0634 \u0623\u064a \u062d\u0627\u062c\u0629 \u0628\u0627\u0644\u0644\u0648\u0646 \u062f\u0647 \u0638\u0627\u0647\u0631\u0629');\n    }\n\n    var unch = spec.unchecked || [];\n    for (var u = 0; u < unch.length; u++) {\n      add('req_unchecked_' + u, '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062a\u0623\u0643\u062f \u0645\u064a\u0643\u0627\u0646\u064a\u0643\u064a\u0627\u064b: ' + unch[u], null, '\u062f\u0647 \u0643\u0644\u0627\u0645\u0643 \u0648\u0645\u062d\u062a\u0627\u062c \u0639\u064a\u0646\u0643: \u0627\u0644\u062d\u0643\u0645 \u0628\u064a\u0642\u064a\u0633 \u0623\u0631\u0642\u0627\u0645 \u0628\u0633', true);\n    }\n\n    return finish();\n  }\n\n  async function runSelf(id, spec) {\n    var waited = 0;\n    while (document.readyState === 'loading' && waited < 3000) { await sleep(100); waited += 100; }\n    await sleep(550);\n    var out;\n    try { out = await runChecks(document, window, window.innerWidth, window.innerHeight, spec); }\n    catch (e) {\n      out = { pass: false, checks: [{ name: 'judge_crash', ar: '\u0627\u0644\u062d\u0643\u0645 \u0646\u0641\u0633\u0647 \u0648\u0642\u0639', ok: false, detail: String((e && e.message) || e), neutral: false }],\n        reason: '\u0627\u0644\u062d\u0643\u0645 \u0648\u0642\u0639: ' + String((e && e.message) || e), failed: ['judge_crash'], unchecked: 0 };\n    }\n    try { parent.postMessage({ type: 'bo-judge', id: id, result: out }, '*'); } catch (e) {}\n  }\n\n  window.BoJudge = { runChecks: runChecks, runSelf: runSelf, TITLES: [] };\n})();\n";
 /* بو لايكي — الجزء اللي بيشغّل الحكم جوه إطار مقفول ومستني النتيجة.
-   الكود اللي بيتفحص بيتحط في إطار من غير صلاحية يلمس الصفحة الأم. */
+   الكود اللي بيتفحص بيتحط في إطار من غير صلاحية يلمس الصفحة الأم.
+   إطار واحد بس بيتعمل مرة واحدة وبيتعاد استخدامه، ومفيش أكتر من حكم شغال في نفس الوقت. */
 (function () {
   'use strict';
-  var seq = 0;
+  var seq = 0, cur = null, frame = null;
 
-  function inject(html, id) {
+  function inject(html, id, spec) {
     var prefix = '<script>window.__boErrs=[];window.addEventListener("error",function(e){window.__boErrs.push(String((e&&e.message)||e));});window.addEventListener("unhandledrejection",function(e){window.__boErrs.push("promise: "+String(e&&e.reason));});<\/script>';
-    var suffix = '<script>' + (window.__BO_JUDGE_SRC || '') + '\n;window.BoJudge.runSelf(' + JSON.stringify(id) + ');<\/script>';
+    var suffix = '<script>' + (window.__BO_JUDGE_SRC || '') + '\n;window.BoJudge.runSelf(' + JSON.stringify(id) + ',' + JSON.stringify(spec || {}) + ');<\/script>';
     var out = String(html == null ? '' : html);
+    var top = prefix + suffix;
     var head = /<head[^>]*>/i.exec(out);
     if (head) {
       var at = head.index + head[0].length;
       var meta = /^\s*<meta[^>]*charset[^>]*>/i.exec(out.slice(at));
       if (meta) at += meta[0].length;
-      out = out.slice(0, at) + prefix + out.slice(at);
+      out = out.slice(0, at) + top + out.slice(at);
+    } else if (/<html[^>]*>/i.test(out)) {
+      out = out.replace(/<html[^>]*>/i, function (m) { return m + top; });
     } else {
-      out = prefix + out;
+      out = top + out;
     }
-    if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, suffix + '</body>');
-    else out = out + suffix;
     return out;
+  }
+
+  function makeFrame(container, W, H) {
+    var f = document.createElement('iframe');
+    f.className = 'bo-frame';
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.setAttribute('title', 'معاينة الكود');
+    f.style.cssText = 'width:' + W + 'px;height:' + H + 'px;border:0;background:#fff;display:block';
+    container.appendChild(f);
+    return f;
+  }
+
+  function frameFor(container, W, H) {
+    if (frame && frame.parentNode === container) {
+      frame.style.width = W + 'px';
+      frame.style.height = H + 'px';
+      return frame;
+    }
+    killFrame();
+    frame = makeFrame(container, W, H);
+    return frame;
+  }
+
+  /* تدمير الإطار بيموّت أي مؤقت أو كود شغال جواه في نفس اللحظة */
+  function killFrame() {
+    if (!frame) return;
+    try { frame.srcdoc = '<!DOCTYPE html><html><body></body></html>'; } catch (e) {}
+    try { frame.remove(); } catch (e) {}
+    frame = null;
+  }
+
+  function cancel() {
+    var c = cur;
+    cur = null;
+    if (c) c.settle(null);
+    killFrame();
   }
 
   function judge(container, html, opts) {
     opts = opts || {};
     var W = opts.width || 412, H = opts.height || 915;
+    if (cur) cancel();
     var id = 'j' + (++seq) + '-' + Math.random().toString(36).slice(2, 8);
-
-    var old = container.querySelector('.bo-frame-holder');
-    if (old) old.remove();
-
-    var holder = document.createElement('div');
-    holder.className = 'bo-frame-holder';
-    var frame = document.createElement('iframe');
-    frame.className = 'bo-frame';
-    frame.setAttribute('sandbox', 'allow-scripts');
-    frame.setAttribute('title', 'معاينة الكود');
-    frame.style.cssText = 'width:' + W + 'px;height:' + H + 'px;border:0;background:#fff;display:block;transform-origin:top right';
-    holder.appendChild(frame);
-    container.appendChild(holder);
-
-    function fit() {
-      var avail = holder.clientWidth || container.clientWidth || 340;
-      var k = Math.min(1, avail / W);
-      frame.style.transform = 'scale(' + k + ')';
-      holder.style.height = Math.round(H * k) + 'px';
-      holder.style.overflow = 'hidden';
-    }
-    fit();
-    window.addEventListener('resize', fit);
-    frame.srcdoc = inject(html, id);
+    var f = frameFor(container, W, H);
 
     return new Promise(function (resolve) {
-      var settled = false;
-      function done(r) { if (settled) return; settled = true; window.removeEventListener('message', onMsg); resolve(r); }
+      var settled = false, timer = null;
       function onMsg(e) {
         var d = e.data;
         if (!d || d.type !== 'bo-judge' || d.id !== id) return;
-        done(d.result);
+        settle(d.result);
       }
+      function settle(r) {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('message', onMsg);
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (cur && cur.id === id) cur = null;
+        resolve(r);
+      }
+      cur = { id: id, settle: settle };
       window.addEventListener('message', onMsg);
-      setTimeout(function () {
-        done({ pass: false, checks: [{ name: 'no_answer', ar: 'الصفحة ماردتش على الحكم', ok: false, detail: 'استنينا 45 ثانية ومفيش نتيجة' }], reason: 'الصفحة ماردتش على الحكم في 45 ثانية', failed: ['no_answer'] });
+      timer = setTimeout(function () {
+        settle({ pass: false, checks: [{ name: 'no_answer', ar: 'الصفحة ماردتش على الحكم', ok: false, detail: 'استنينا 45 ثانية ومفيش نتيجة' }], reason: 'الصفحة ماردتش على الحكم في 45 ثانية', failed: ['no_answer'] });
       }, 45000);
+      f.srcdoc = inject(html, id, opts.spec);
     });
   }
 
-  window.BoJudgeClient = { judge: judge, inject: inject };
+  window.BoJudgeClient = { judge: judge, cancel: cancel, inject: inject };
 })();
 </script>
 <script>(function () {
@@ -323,32 +355,27 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   var COOL = 45000;
   var RULES = [
     'Write ONE self-contained HTML file: no external files, no libraries, no CDN.',
-    'Show a number, starting at 0, big and readable, in its own element.',
-    'Show one button with a short Arabic label.',
-    'Each real press of the button adds exactly 1.',
-    'No upper limit: keep counting past 100.',
-    'Nothing changes without a press: no timers, no auto-increment.',
-    'The button is at least 44x44 CSS pixels and fully visible on a 412x915 screen.',
-    'Include <meta name="viewport" content="width=device-width, initial-scale=1">.',
+    'Include <meta name="viewport" content="width=device-width, initial-scale=1"> inside <head>.',
     'Arabic, right to left.',
+    'Every button, link and input is at least 44x44 CSS pixels and fully inside a 412x915 screen.',
+    'No horizontal scrolling at 412 pixels wide.',
+    'No console errors: every id you look up must exist.',
+    'Nothing changes by itself (no timers, no auto updates) unless the TASK asks for it.',
+    'Build exactly what the TASK asks for. Do not build a counter page unless the TASK asks for one.',
     'Reply with the HTML file only: no explanation, no markdown fences.'
   ];
   var HINTS = {
     page_renders: 'The page shows nothing. Write visible content in the body.',
-    no_load_errors: 'Your JavaScript throws. Check every id you look up exists.',
-    button_present: 'Add a real <button> element.',
-    button_phone_sized: 'Give the button padding like 18px 40px and font-size 22px, and center it.',
-    number_shown: 'Put the number in its own element with text 0 at the start.',
-    number_idle_stable: 'Remove setInterval and any automatic counting.',
-    click_adds_one: 'One click adds exactly 1.',
-    click_adds_one_repeatedly: 'Every click adds 1, not just the first.',
-    counter_has_no_cap: 'Remove any upper limit. Never write if (n < 100) or Math.min. Always n = n + 1.',
-    number_stable_after_clicks: 'The number must stop changing when clicking stops.',
-    page_not_reloaded: 'Do not reload or navigate the page.'
+    no_js_errors: 'Your JavaScript throws. Check every id you look up exists.',
+    viewport_meta: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> inside <head>.',
+    no_hscroll: 'Something is wider than 412px. Remove fixed widths, use max-width:100% and box-sizing:border-box.',
+    controls_sized: 'Every button, link and input needs at least 44x44 CSS pixels: padding like 14px 22px, font-size 18px.',
+    controls_in_view: 'Keep every control inside the 412px width: no negative margins, no absolute positioning that pushes it off screen.',
+    nothing_auto: 'Remove setInterval and every automatic change; only the person\'s actions may change the page.',
+    no_reload: 'Do not reload or navigate the page.'
   };
-  var CHECK_TITLES = ['الصفحة بتفتح', 'في حاجة ظاهرة', 'مفيش غلط في الجافاسكريبت', 'فيه زر', 'الزر كبير ومظبوط للإصبع', 'الزر شغال', 'فيه رقم ظاهر', 'الرقم مش بيتحرك لوحده', 'الدوسة بتزوّد واحد', 'كل دوسة بتزوّد واحد', 'مفيش سقف للرقم', 'الرقم بيثبت بعد الدوس', 'الصفحة مبعتش نفسها'];
 
-  var S = { attempts: [], busy: false, last: 0, cdTimer: null };
+  var S = { attempts: [], busy: false, last: 0, cdTimer: null, tok: null };
 
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -378,13 +405,86 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     return c ? c.detail : '';
   }
 
+  function taskText() { return ($('#task').value || '').trim(); }
+  function extraText() { return ($('#extra').value || '').trim(); }
+
+  var NUMW = { 'واحد': 1, 'واحدة': 1, 'واحده': 1, 'اثنين': 2, 'اتنين': 2, 'اثنتين': 2, 'تلاتة': 3, 'تلاته': 3, 'ثلاثة': 3, 'ثلاثه': 3, 'تلات': 3, 'اربعة': 4, 'اربعه': 4, 'أربعة': 4, 'خمسة': 5, 'خمسه': 5, 'خمس': 5, 'ستة': 6, 'سته': 6, 'سبعة': 7, 'سبعه': 7, 'تمانية': 8, 'تمانيه': 8, 'تسعة': 9, 'تسعه': 9, 'عشرة': 10, 'عشره': 10 };
+  var KINDS = [
+    { kind: 'button', label: 'زر', re: /(ازرار|أزرار|زرار|زر|بوتون|button)/ },
+    { kind: 'link', label: 'لينك', re: /(لينكات|روابط|رابط|لينك|link)/ },
+    { kind: 'input', label: 'خانة إدخال', re: /(خانات|خانة|مدخل|حقل|input)/ },
+    { kind: 'img', label: 'صورة', re: /(صور|صورة|ايقونة|أيقونة|img)/ }
+  ];
+  var COLORS = [
+    { key: 'red', words: 'أحمر', re: /(احمر|أحمر|حمراء)/ },
+    { key: 'green', words: 'أخضر', re: /(اخضر|أخضر|خضراء)/ },
+    { key: 'blue', words: 'أزرق', re: /(ازرق|أزرق|زرقاء)/ },
+    { key: 'yellow', words: 'أصفر', re: /(اصفر|أصفر|صفراء)/ },
+    { key: 'orange', words: 'برتقالي', re: /(برتقالي|برتقالى)/ },
+    { key: 'purple', words: 'بنفسجي', re: /(بنفسجي|بنفسجى)/ },
+    { key: 'black', words: 'أسود', re: /(اسود|أسود|سوداء)/ },
+    { key: 'white', words: 'أبيض', re: /(ابيض|أبيض|بيضاء)/ }
+  ];
+
+  function normAr(s) {
+    return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
+  }
+
+  function numNear(str, at) {
+    var w = str.slice(Math.max(0, at - 24), at + 24);
+    var d = w.match(/\d+/);
+    if (d) return parseInt(d[0], 10);
+    for (var k in NUMW) { if (w.indexOf(k) !== -1) return NUMW[k]; }
+    return null;
+  }
+
+  /* بيقرا المهمة وطلب صاحبه بكلامه ويطلع اللي الحكم يقدر يقيسه، والباقي بيقول إنه مش قادر يتأكد منه */
+  function specFor() {
+    var spec = { counts: [], keywords: [], colors: [], unchecked: [], allowAuto: false };
+    var task = taskText(), extra = extraText();
+    var all = normAr(task + ' ' + extra);
+    if (/(عداد|مؤقت|ساعة|حركة|بيتحدث|تلقائي|timer|clock|animation|auto)/.test(all)) spec.allowAuto = true;
+
+    function scan(text, markUnchecked) {
+      var t = String(text || '').trim();
+      if (!t) return;
+      var clauses = t.split(/[،,؛;\n]|\s+و\s+/).map(function (c) { return c.trim(); }).filter(Boolean);
+      clauses.forEach(function (clause) {
+        var n = normAr(clause), hit = false;
+        KINDS.forEach(function (K) {
+          var re = new RegExp(K.re.source, 'g'), m;
+          while ((m = re.exec(n)) !== null) {
+            var cnt = numNear(n, m.index);
+            if (cnt && cnt > 0) {
+              var dup = spec.counts.some(function (c) { return c.kind === K.kind && c.n === cnt; });
+              if (!dup) spec.counts.push({ kind: K.kind, n: cnt, label: K.label, words: cnt + ' ' + K.label });
+              hit = true;
+            }
+          }
+        });
+        var q = clause.match(/[«"“']([^»"”']{2,40})[»"”']/g) || [];
+        q.forEach(function (x) { var w = x.replace(/^[«"“']|[»"”']$/g, '').trim(); if (w) { spec.keywords.push(w); hit = true; } });
+        COLORS.forEach(function (C) { if (C.re.test(n)) { spec.colors.push({ key: C.key, words: C.words }); hit = true; } });
+        if (!hit && markUnchecked) spec.unchecked.push(clause.slice(0, 120));
+      });
+    }
+
+    scan(task, false);
+    scan(extra, true);
+    return spec;
+  }
+
   function messages(prev, correction) {
     var sys = 'You write one self-contained HTML file. Reply with the raw HTML file only, no markdown fences, no explanation.';
-    var base = 'Write this page:\n- ' + RULES.join('\n- ');
-    var extra = ($('#extra').value || '').trim();
+    var task = taskText();
+    var extra = extraText();
+    var base = 'TASK (the person wrote this himself, in Arabic, verbatim):\n' + task +
+      '\n\nMANDATORY RULES:\n- ' + RULES.join('\n- ') +
+      (extra ? '\n\nThe person also asked, in his own words (Arabic): ' + extra : '');
     var msg;
     if (!prev) {
-      msg = base + (extra ? '\n\nThe person training you also asked, in Arabic: ' + extra : '');
+      msg = base;
     } else {
       var failed = (prev.result.failed || []).map(function (n) {
         return '- ' + n + ': ' + detailOf(prev.result, n) + (HINTS[n] ? '\n  FIX: ' + HINTS[n] : '');
@@ -392,7 +492,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       msg = base + '\n\nYour previous file was:\n' + prev.code +
         '\n\nThe judge ran it in a real browser. These checks FAILED:\n' + failed +
         (correction ? '\n\nThe person training you says, in his own words (Arabic): ' + correction : '') +
-        '\n\nFix exactly what failed, keep what works. Reply with the full corrected HTML file only.';
+        '\n\nFix exactly what failed, keep what works, and still do the TASK. Reply with the full corrected HTML file only.';
     }
     return [{ role: 'system', content: sys }, { role: 'user', content: msg }];
   }
@@ -401,16 +501,55 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
 
   function paintCd() {
     var n = $('#cd');
-    if (left() > 0) {
+    var cool = left() > 0;
+    if (cool) {
       n.textContent = 'الخدمة المجانية: رد واحد كل 45 ثانية. فاضل ' + Math.ceil(left() / 1000) + ' ثانية.';
-      $('#btnRun').disabled = true;
-      $('#btnFix').disabled = true;
     } else {
       n.textContent = '';
-      $('#btnRun').disabled = S.busy;
-      $('#btnFix').disabled = S.busy;
       if (S.cdTimer) { clearInterval(S.cdTimer); S.cdTimer = null; }
     }
+    var lock = cool || S.busy;
+    ['#btnRun', '#btnFix'].forEach(function (s) { var b = $(s); if (b) b.disabled = lock; });
+    var j = $('#btnJudge'); if (j) j.disabled = S.busy;
+  }
+
+  /* ---- run bookkeeping: exactly one run, ever ---- */
+  function beginRun() {
+    var tok = { id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), ctl: null, dead: false };
+    S.tok = tok; S.busy = true; paintCd();
+    return tok;
+  }
+
+  function endRun(tok) {
+    if (S.tok !== tok) return;
+    S.tok = null; S.busy = false; paintCd();
+  }
+
+  function cancelRun() {
+    var tok = S.tok;
+    S.tok = null; S.busy = false;
+    if (tok) {
+      tok.dead = true;
+      try { if (tok.ctl) tok.ctl.abort(); } catch (e) {}
+    }
+    try { if (window.BoJudgeClient && BoJudgeClient.cancel) BoJudgeClient.cancel(); } catch (e) {}
+    try { status('#status', ''); status('#myStatus', ''); } catch (e) {}
+    paintCd();
+  }
+
+  var busyTimer = null;
+  function flashBusy() {
+    var msg = 'فيه حكم شغال دلوقتي. استنى ما يخلص.';
+    var tr = document.getElementById('view-train'), mi = document.getElementById('view-mine');
+    if (tr && !tr.hidden) status('#status', msg);
+    if (mi && !mi.hidden) status('#myStatus', msg);
+    if (busyTimer) clearTimeout(busyTimer);
+    busyTimer = setTimeout(function () {
+      busyTimer = null;
+      if (S.busy) return;
+      if (tr && !tr.hidden) status('#status', '');
+      if (mi && !mi.hidden) status('#myStatus', '');
+    }, 2000);
   }
 
   function startCd() {
@@ -420,8 +559,9 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     if (!S.cdTimer && left() > 0) S.cdTimer = setInterval(paintCd, 1000);
   }
 
-  async function ask(msgs) {
+  async function ask(msgs, tok) {
     var ctl = new AbortController();
+    if (tok) tok.ctl = ctl;
     var to = setTimeout(function () { ctl.abort(); }, 70000);
     try {
       var r = await fetch(ENGINE, {
@@ -442,20 +582,65 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     } finally { clearTimeout(to); }
   }
 
+  /* الموديل ساعات بيقف قبل ما يخلص، فالملف بييجي مقطوع */
+  function codeComplete(code) {
+    var c = String(code || '');
+    if (!/<\/html>\s*$/i.test(c)) return 'الملف مقطوع: مفيش </html> في الآخر';
+    var open = (c.match(/<script\b/gi) || []).length, close = (c.match(/<\/script>/gi) || []).length;
+    if (open > close) return 'الملف مقطوع: فيه ' + open + ' <script> و' + close + ' <' + '/script>';
+    return '';
+  }
+
+  function withTruncation(res, code) {
+    var why = codeComplete(code);
+    if (!why) return res;
+    var checks = (res.checks || []).slice();
+    checks.unshift({ name: 'code_complete', ar: 'الكود كامل مش مقطوع', ok: false, detail: why, neutral: false });
+    var failed = checks.filter(function (c) { return c.ok === false; }).map(function (c) { return c.name; });
+    return {
+      pass: false, checks: checks, failed: failed, unchecked: res.unchecked || 0,
+      reason: 'فشل في ' + failed.length + ' من ' + checks.length + ' فحص؛ أول واحدة: الكود كامل مش مقطوع — ' + why
+    };
+  }
+
   function checksHtml(res) {
     return (res.checks || []).map(function (c) {
-      return '<li class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓ ' : '✕ ') + esc(c.ar) +
+      var cls = c.ok === null ? 'dim' : (c.ok ? 'ok' : 'bad');
+      var mark = c.ok === null ? '؟ ' : (c.ok ? '✓ ' : '✕ ');
+      return '<li class="' + cls + '">' + mark + esc(c.ar) +
         '<span class="det">' + esc(c.detail) + '</span></li>';
     }).join('');
   }
 
+  /* قايمة اللي هيتفحص، بتتحدّث من كلامه قبل ما يدوس */
+  function renderCheckList() {
+    var base = ['الصفحة بتفتح', 'في حاجة ظاهرة على الشاشة', 'مفيش غلط في الجافاسكريبت', 'فيها meta viewport',
+      'مفيش سكرول أفقي على شاشة 412', 'كل عنصر بيتلمس 44×44 على الأقل', 'كل عنصر بيتلمس جواه الشاشة',
+      'مفيش حاجة بتتغير لوحدها إلا لو مهمتك طلبت كده', 'الصفحة مبعتش نفسها'];
+    var spec = specFor();
+    var items = base.map(function (t) { return '<li class="ok">✓ ' + esc(t) + '</li>'; });
+    spec.counts.forEach(function (c) { items.push('<li class="ok">✓ طلبك: ' + esc(c.words) + '</li>'); });
+    spec.keywords.forEach(function (k) { items.push('<li class="ok">✓ طلبك: كلمة "' + esc(k) + '"</li>'); });
+    spec.colors.forEach(function (c) { items.push('<li class="ok">✓ طلبك: لون ' + esc(c.words) + '</li>'); });
+    spec.unchecked.forEach(function (u) { items.push('<li class="dim">؟ مش قادر أتأكد منه: ' + esc(u) + '</li>'); });
+    var host = $('#checkList');
+    if (host) host.innerHTML = items.join('');
+    var note = $('#checkNote');
+    if (note) note.textContent = spec.unchecked.length
+      ? ('فيه ' + spec.unchecked.length + ' حاجة من كلامك الحكم مش هيقدر يقيسها، وهتظهر في النتيجة "مش متأكد" مش ناجحة.')
+      : '';
+  }
+
   function preview(host, code) {
-    host.textContent = '';
-    var f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-scripts');
-    f.style.cssText = 'width:100%;height:320px;border:0;display:block;background:#fff';
+    var f = host.firstElementChild;
+    if (!f || f.tagName !== 'IFRAME') {
+      host.textContent = '';
+      f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.style.cssText = 'width:100%;height:320px;border:0;display:block;background:#fff';
+      host.appendChild(f);
+    }
     f.srcdoc = code;
-    host.appendChild(f);
   }
 
   function judgeHost() {
@@ -463,7 +648,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     if (!h) {
       h = document.createElement('div');
       h.id = 'boHost';
-      h.style.cssText = 'position:fixed;top:0;left:0;width:412px;height:915px;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1';
+      h.style.cssText = 'position:fixed;top:0;left:0;width:412px;height:915px;overflow:hidden;clip-path:inset(100%);pointer-events:none;z-index:-1';
       document.body.appendChild(h);
     }
     return h;
@@ -503,48 +688,65 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   }
 
   async function run(correction) {
-    if (S.busy) return;
+    if (S.busy) { flashBusy(); return; }
+    var task = taskText();
+    if (!task) { status('#status', 'اكتب المهمة الأول في الخانة اللي فوق.', true); return; }
+    if (read('bo_task') !== task) { S.attempts = []; store('bo_task', task); renderAttempts(); }
     if (left() > 0) { status('#status', 'استنى ' + Math.ceil(left() / 1000) + ' ثانية.', true); return; }
-    S.busy = true; paintCd();
+    var tok = beginRun();
     var prev = S.attempts[0] || null;
     var t0 = Date.now();
     status('#status', 'بيكتب…');
     var code;
-    try { code = await ask(messages(prev, correction)); }
+    try { code = await ask(messages(prev, correction), tok); }
     catch (e) {
-      S.busy = false; paintCd();
+      if (tok.dead) return;
+      endRun(tok);
       if (e && e.code === 402) startCd();
       status('#status', 'مش رضي يكتب: ' + ((e && e.message) || e) + ' — جرّب بعد شوية.', true);
       return;
     }
+    if (tok.dead) return;
     var secs = Math.round((Date.now() - t0) / 100) / 10;
     status('#status', 'بنشغّل الحكم…');
     $('#verdictCard').hidden = false;
     $('#verdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div>';
-    var res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915 });
+    var res;
+    try { res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915, spec: specFor() }); }
+    catch (e) { if (!tok.dead) { endRun(tok); status('#status', 'الحكم اتوقف. جرّب تاني.', true); } return; }
+    if (tok.dead || !res) return;
+    res = withTruncation(res, code);
     preview($('#frameHost'), code);
     var at = { n: S.attempts.length + 1, code: code, result: res, correction: correction || '', secs: secs };
     S.attempts.unshift(at);
     store('bo_att', JSON.stringify(S.attempts.slice(0, 3)));
-    S.busy = false; paintCd();
     status('#status', '');
     showVerdict(res, at, '#verdictHead', '#checks', '#frameHost');
     $('#fixCard').hidden = false;
     $('#btnDownloadPass').hidden = !res.pass;
     $('#btnDownloadPass').onclick = function () { download(at.code, 'bolaki.html'); };
     renderAttempts();
+    startCd();
+    endRun(tok);
   }
 
   async function judgeMine() {
+    if (S.busy) { flashBusy(); return; }
+    var tok = beginRun();
     var code = $('#mycode').value;
     store('bo_code', code);
     status('#myStatus', 'بنشغّل الحكم…');
     $('#myVerdictCard').hidden = false;
     $('#myVerdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div>';
-    var res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915 });
+    var res;
+    try { res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915, spec: specFor() }); }
+    catch (e) { if (!tok.dead) { endRun(tok); status('#myStatus', 'الحكم اتوقف. جرّب تاني.', true); } return; }
+    if (tok.dead || !res) return;
+    res = withTruncation(res, code);
     preview($('#myFrameHost'), code);
     showVerdict(res, null, '#myVerdictHead', '#myChecks', '#myFrameHost');
     status('#myStatus', '');
+    endRun(tok);
   }
 
   function view(v) {
@@ -564,13 +766,17 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     [].forEach.call(document.querySelectorAll('nav button'), function (b) {
       b.onclick = function () { view(b.getAttribute('data-view')); };
     });
-    $('#checkList').innerHTML = CHECK_TITLES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    renderCheckList();
+    var clTimer = null;
+    function laterChecks() { if (clTimer) clearTimeout(clTimer); clTimer = setTimeout(function () { clTimer = null; renderCheckList(); }, 450); }
+    if ($('#task')) $('#task').addEventListener('input', laterChecks);
+    if ($('#extra')) $('#extra').addEventListener('input', laterChecks);
     $('#btnRun').onclick = function () { run(''); };
     $('#btnFix').onclick = function () { run($('#correction').value); };
     $('#btnFill').onclick = function () {
       var a = S.attempts[0];
       if (!a) return;
-      $('#correction').value = (a.result.checks || []).filter(function (c) { return !c.ok; })
+      $('#correction').value = (a.result.checks || []).filter(function (c) { return c.ok === false; })
         .map(function (c) { return '• ' + c.ar + ': ' + c.detail; }).join('\n');
     };
     $('#btnJudge').onclick = judgeMine;
@@ -584,6 +790,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       var a = JSON.parse(read('bo_att') || '[]');
       if (Array.isArray(a)) S.attempts = a.filter(function (x) { return x && x.code && x.result; });
       var c = read('bo_code'); if (c) $('#mycode').value = c;
+      var tk = read('bo_task'); if (tk && $('#task')) $('#task').value = tk;
       var l = Number(read('bo_last') || 0); if (l) S.last = l;
     } catch (e) {}
     var d = new Date();
@@ -594,6 +801,8 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     view('train');
   }
 
+  window.BoApp = { cancelRun: cancelRun, busy: function () { return S.busy; } };
+  window.addEventListener('pagehide', cancelRun);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
