@@ -566,7 +566,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     try {
       var r = await fetch(ENGINE, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.35 }),
+        body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.35, seed: Math.floor(Math.random() * 1000000000), nonce: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }),
         signal: ctl.signal
       });
       if (!r.ok) {
@@ -580,6 +580,44 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       startCd();
       return strip(txt);
     } finally { clearTimeout(to); }
+  }
+
+  /* لو الرد جه مقطوع، بنطلب منه يكمّل من مكانه، بحد أقصى 3 مرات */
+  function continueMsgs(code) {
+    var sys = 'You write one self-contained HTML file. Reply with raw text only, no markdown fences, no explanation.';
+    var user = 'This HTML file was cut off before it finished (there is no </html> at the end).\n' +
+      'Continue it from EXACTLY the point where it stopped. Reply with only the remaining raw text: no repetition of what you already wrote, no fences, no explanation.\n\n' +
+      '--- END OF THE FILE SO FAR ---\n' + String(code).slice(-900);
+    return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+  }
+
+  function stitch(a, b) {
+    var t = String(b || '').trim();
+    var m = t.match(/```(?:html)?\s*([\s\S]*?)```/);
+    if (m) t = m[1].trim();
+    if (/^<!DOCTYPE/i.test(t) || /^<html/i.test(t)) return t;
+    return String(a) + t;
+  }
+
+  async function completeCode(code, tok) {
+    var tries = 0;
+    while (codeComplete(code) && tries < 3) {
+      if (tok && tok.dead) return code;
+      tries++;
+      while (left() > 0 && !(tok && tok.dead)) {
+        status('#status', 'الرد جه مقطوع. بنستنى الخدمة المجانية ' + Math.ceil(left() / 1000) + ' ثانية وبعدين نطلب منه يكمّل…');
+        await new Promise(function (r) { setTimeout(r, 1000); });
+      }
+      if (tok && tok.dead) return code;
+      status('#status', 'بيكمّل الملف من مكان ما وقف… (' + tries + ' من 3)');
+      var cont;
+      try { cont = await ask(continueMsgs(code), tok); }
+      catch (e) { break; }
+      var next = stitch(code, cont);
+      if (next === code) break;
+      code = next;
+    }
+    return code;
   }
 
   /* الموديل ساعات بيقف قبل ما يخلص، فالملف بييجي مقطوع */
@@ -706,6 +744,8 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       status('#status', 'مش رضي يكتب: ' + ((e && e.message) || e) + ' — جرّب بعد شوية.', true);
       return;
     }
+    if (tok.dead) return;
+    code = await completeCode(code, tok);
     if (tok.dead) return;
     var secs = Math.round((Date.now() - t0) / 100) / 10;
     status('#status', 'بنشغّل الحكم…');
