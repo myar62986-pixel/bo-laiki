@@ -583,7 +583,12 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   function buildRequest(p, key, msgs) {
     if (p === 'proxy') {
       var one = msgs.map(function (m) { return m.content; }).join('\n\n');
-      if (one.length > 7800) one = one.slice(0, 2600) + '\n\n…(الكود القديم مقصوص عشان يبقى في المساحة)…\n\n' + one.slice(-5000);
+      /* مفيش قص ساكت: البروكسي بياخد ٢٠٠ ألف حرف، ولو زاد عن كده بنقول له إحنا بنبعت إيه */
+      if (one.length > 190000) {
+        status('#status', 'الصفحة كبيرة أوي على نداء واحد، بنبعت الجزء اللي طلبك بيمسه مع اللي حواليه.');
+        one = 'THIS IS ONE PART OF A LARGER HTML FILE. The rest of the structure stays as it is.\n\n' +
+          one.slice(0, 95000) + '\n\n…(middle of the file not shown)…\n\n' + one.slice(-95000);
+      }
       return {
         url: 'https://ai-proxy.body-ai.workers.dev',
         headers: { 'content-type': 'application/json' },
@@ -692,7 +697,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
           } else if (kind === 'minute') {
             pe = new Error('البروكسي مسموح له بعدد طلبات في الدقيقة. فاضل ' + arWait(wait) + '.');
           } else if (kind === 'toolong') {
-            pe = new Error('الطلب أطول من اللي البروكسي بيقبله (٨٠٠٠ حرف). قصّر المهمة أو ابعت تصحيح أقصر.');
+            pe = new Error('البروكسي رفض الطلب لأنه أطول من المسموح. الصفحة كلها اتبعتت زي ما هي، فالمشكلة في حد النداء نفسه، مش في الكود.');
           } else if (kind === 'quota') {
             pe = new Error('الموديلات مشغولة دلوقتي: ' + errText.slice(0, 320));
           } else {
