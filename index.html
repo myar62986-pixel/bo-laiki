@@ -472,6 +472,8 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
           var re = new RegExp(K.re.source, 'g'), m;
           while ((m = re.exec(n)) !== null) {
             var cnt = numNear(n, m.index);
+            /* 412 و 360 وأمثالها عرض شاشة مش عدد عناصر، وأي عدد فوق 100 مش طلب حقيقي */
+            if (cnt && (cnt > 100 || (cnt >= 320 && cnt <= 480))) cnt = 0;
             if (cnt && cnt > 0) {
               var dup = spec.counts.some(function (c) { return c.kind === K.kind && c.n === cnt; });
               if (!dup) spec.counts.push({ kind: K.kind, n: cnt, label: K.label, words: cnt + ' ' + K.label });
@@ -714,7 +716,13 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
         throw e;
       }
       var txt = parseResp(p, j);
-      if (!String(txt).trim()) throw new Error('رد فاضي من ' + PROVIDERS[p].label);
+      if (!String(txt).trim()) {
+        var plen = 0;
+        try { plen = JSON.stringify(req.body).length; } catch (e) { plen = 0; }
+        var ee = new Error('الموديل رجع رد فاضي (الطلب كان ' + plen + ' حرف). جرّب تاني، ولو كرّرها ابعت طلب أقصر.');
+        ee.code = 'empty';
+        throw ee;
+      }
       if (p === 'proxy' && j) {
         var who = $('#who');
         if (who) who.textContent = 'بيجاوب: ' + (j.provider || 'Groq') + ' · ' + (j.model || PROVIDERS.proxy.model) + (j.fallback_from ? (' (بديل عن ' + j.fallback_from + ')') : '');
