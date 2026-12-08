@@ -381,8 +381,8 @@ var BO_SHELL_CSS = [
 '.cmt{display:flex;gap:8px;padding:6px 12px 10px}',
 '.cmt img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
 '.cmt .bub{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px}',
-'.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;color:#050505;font-size:15px;font-weight:600}',
-'.rail .sq{width:32px;height:32px;border-radius:8px;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:16px}',
+'.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;color:#050505;font-size:15px;font-weight:600;width:100%;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}',
+'.rail .sq{flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:16px}',
 '.rail h3,.right h3{margin:0;padding:12px 12px 6px;font-size:15px;color:#65676b}',
 '.contact{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;font-size:15px}',
 '.contact img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
@@ -391,9 +391,9 @@ var BO_SHELL_CSS = [
 
 var BO_SECTION_PROMPTS = [
   { key: 'bar', slot: 'topbar', label: 'البار اللي فوق',
-    ask: 'Write ONLY the inner HTML of a fixed Facebook-style top bar for a social app called "بو لايكي": our own wordmark on the right (class "logo"), a search input (class "search", type=text, placeholder "ابحث في بو لايكي"), and three round icon buttons (class "ico") on the left for home, friends and menu. No <html>, no <style>, no <script>. Arabic.' },
+    ask: 'Write ONLY the inner HTML of a fixed Facebook-style top bar for a social app called "بو لايكي": our own wordmark on the right (class "logo"), a search input (class "search", type=text, placeholder "ابحث في بو لايكي"), and three round icon buttons (class "ico", no inline size, they are 44x44 from the stylesheet) on the left for home, friends and menu. No <html>, no <style>, no <script>. Arabic.' },
   { key: 'rail', slot: 'rail', label: 'العمود الشمال',
-    ask: 'Write ONLY the inner HTML of a Facebook-style left rail: an <h3>الأصدقاء</h3> and 5 links (a tag with class "sq" square icon span holding one emoji, then Arabic text): الصفحة الرئيسية، الأصدقاء، المجموعات، السوق، الفيديوهات. No <html>, no <style>, no <script>.' },
+    ask: 'Write ONLY the inner HTML of a Facebook-style left rail: an <h3>الأصدقاء</h3> and 5 links, each <a href="#"><span class="sq">one emoji</span>Arabic text</a>: الصفحة الرئيسية، الأصدقاء، المجموعات، السوق، الفيديوهات. No inline style, no widths, no <html>, no <style>, no <script>.' },
   { key: 'stories', slot: 'stories', label: 'صف الستوريز',
     ask: 'Write ONLY the inner HTML of a Facebook-style stories row: 5 divs class "story" each with a background photo from https://picsum.photos/seed/<unique word>/300/500 and a <span> name inside: أنا، محمد، سارة، كريم، نورا. No <html>, no <style>, no <script>.' },
   { key: 'feed', slot: 'feed', label: 'بوست في النص',
