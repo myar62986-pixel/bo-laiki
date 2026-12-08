@@ -355,6 +355,18 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
 })();
 </script>
 <script>/* بناء الصفحة على أجزاء: القشرة والـCSS في الكود، والموديل بيكتب جزء واحد في كل نداء */
+
+var BO_ICONS = {
+  home: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3C/svg%3E",
+  friends: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20c0-3 2.7-5 6-5s6 2 6 5'/%3E%3Cpath d='M16 5.5a3 3 0 0 1 0 5'/%3E%3Cpath d='M17 15c2.4.6 4 2.4 4 5'/%3E%3C/svg%3E",
+  menu: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E",
+  groups: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='3'/%3E%3Cpath d='M6 20c0-3 2.7-5 6-5s6 2 6 5'/%3E%3C/svg%3E",
+  market: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1 12H7L6 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E",
+  video: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='13' height='12' rx='3'/%3E%3Cpath d='M16 11l5-3v8l-5-3'/%3E%3C/svg%3E"
+};
+var BO_RAIL_ICONS = ['home', 'friends', 'groups', 'market', 'video'];
+var BO_RAIL_DEFAULT = ['الصفحة الرئيسية', 'الأصدقاء', 'المجموعات', 'السوق', 'الفيديوهات'];
+
 var BO_SHELL_CSS = [
 '*{box-sizing:border-box}',
 'html,body{margin:0;padding:0}',
@@ -363,7 +375,14 @@ var BO_SHELL_CSS = [
 '.bar{position:fixed;top:0;right:0;left:0;height:56px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;padding:0 8px;z-index:9}',
 '.bar .logo{font-weight:800;color:#1877f2;font-size:22px;line-height:1}',
 '.bar .search{flex:1;min-width:0;height:44px;border-radius:18px;background:#f0f2f5;border:0;padding:0 12px;font-size:15px}',
-'.bar .ico{width:44px;height:44px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}',
+'.bar .ico{width:44px;height:44px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:0}',
+'.ic{display:inline-block;width:24px;height:24px;background-repeat:no-repeat;background-position:center;background-size:24px 24px;flex:0 0 auto}',
+'.ic-home{background-image:url("data:image/svg+xml,' + BO_ICONS.home + '")}',
+'.ic-friends{background-image:url("data:image/svg+xml,' + BO_ICONS.friends + '")}',
+'.ic-menu{background-image:url("data:image/svg+xml,' + BO_ICONS.menu + '")}',
+'.ic-groups{background-image:url("data:image/svg+xml,' + BO_ICONS.groups + '")}',
+'.ic-market{background-image:url("data:image/svg+xml,' + BO_ICONS.market + '")}',
+'.ic-video{background-image:url("data:image/svg+xml,' + BO_ICONS.video + '")}',
 '.wrap{padding:64px 8px 24px;max-width:100%;overflow-x:hidden}',
 '.wrap>*{max-width:100%;min-width:0}',
 '.rail,.right{max-width:100%}',
@@ -384,7 +403,8 @@ var BO_SHELL_CSS = [
 '.cmt img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
 '.cmt .bub{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px}',
 '.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;color:#050505;font-size:15px;font-weight:600;width:100%;max-width:100%;white-space:normal;word-break:break-word;overflow:visible;text-align:right}',
-'.rail .sq{flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:16px}',
+'.rail .sq{flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#e4e6eb;display:flex;align-items:center;justify-content:center}',
+'.rail .sq .ic{width:20px;height:20px;background-size:20px 20px}',
 '.rail h3,.right h3{margin:0;padding:12px 12px 6px;font-size:15px;color:#65676b}',
 '.contact{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;font-size:15px}',
 '.contact img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
@@ -392,31 +412,51 @@ var BO_SHELL_CSS = [
 ].join('\n');
 
 var BO_SECTION_PROMPTS = [
-  { key: 'bar', slot: 'topbar', label: 'البار اللي فوق',
-    ask: 'Write ONLY the inner HTML of a fixed Facebook-style top bar for a social app called "بو لايكي": our own wordmark on the right (class "logo"), a search input (class "search", type=text, placeholder "ابحث في بو لايكي"), and three round icon buttons (class "ico", no inline size, they are 44x44 from the stylesheet) on the left for home, friends and menu. No <html>, no <style>, no <script>. Arabic.' },
-  { key: 'rail', slot: 'rail', label: 'العمود الشمال',
-    ask: 'Write ONLY the inner HTML of a Facebook-style left rail: an <h3>الأصدقاء</h3> and 5 links, each <a href="#"><span class="sq">one emoji</span>Arabic text</a>: الصفحة الرئيسية، الأصدقاء، المجموعات، السوق، الفيديوهات. No inline style, no widths, no <html>, no <style>, no <script>.' },
-  { key: 'stories', slot: 'stories', label: 'صف الستوريز',
-    ask: 'Write ONLY the inner HTML of a Facebook-style stories row: 5 divs class "story" each with a background photo from https://picsum.photos/seed/<unique word>/300/500 and a <span> name inside: أنا، محمد، سارة، كريم، نورا. No <html>, no <style>, no <script>.' },
-  { key: 'feed', slot: 'feed', label: 'بوست في النص',
-    ask: 'Write ONLY the inner HTML of ONE Facebook-style feed card (div class "card") containing: a header div class "ph" with avatar https://picsum.photos/seed/av1/80/80, name أحمد سمير, time "من ساعتين", a text div class "ptext" with one short Arabic sentence, an image class "pimg" from https://picsum.photos/seed/post1/600/400, a div class "meta" with "١٢٤ رياكشن" and "٣٢ تعليق", a div class "acts" with three buttons: أعجبني، تعليق، مشاركة, and a div class "cmt" with a comment bubble "تحفة والله". No <html>, no <style>, no <script>.' },
-  { key: 'right', slot: 'right', label: 'العمود اليمين',
-    ask: 'Write ONLY the inner HTML of a Facebook-style contacts column: <h3>جهات الاتصال</h3> and 5 divs class "contact" each with an avatar image from https://picsum.photos/seed/c<N>/64/64 and an Arabic name. No <html>, no <style>, no <script>.' }
+  { key: 'rail', slot: 'rail', label: 'العمود الشمال', kind: 'labels',
+    ask: 'Reply with exactly five Arabic words for a social app side menu, separated by the | character, in this order: home, friends, groups, market, videos. Plain text only, no HTML, no numbering, nothing else.' },
+  { key: 'stories', slot: 'stories', label: 'صف الستوريز', kind: 'html',
+    ask: 'Write ONLY the inner HTML of a Facebook-style stories row: 5 divs class "story" each with a background photo from https://picsum.photos/seed/<unique word>/300/500 and a <span> name inside: أنا، محمد، سارة، كريم، نورا. No <html>, no <style>, no <script>, no inline sizes.' },
+  { key: 'feed', slot: 'feed', label: 'بوست في النص', kind: 'html',
+    ask: 'Write ONLY the inner HTML of ONE Facebook-style feed card (div class "card") containing: a header div class "ph" with avatar https://picsum.photos/seed/av1/80/80, name أحمد سمير, time "من ساعتين", a text div class "ptext" with one short Arabic sentence, an image class "pimg" from https://picsum.photos/seed/post1/600/400, a div class "meta" with "١٢٤ رياكشن" and "٣٢ تعليق", a div class "acts" with three buttons: أعجبني، تعليق، مشاركة, and a div class "cmt" with a comment bubble "تحفة والله". No <html>, no <style>, no <script>, no icons, no inline sizes.' },
+  { key: 'right', slot: 'right', label: 'العمود اليمين', kind: 'html',
+    ask: 'Write ONLY the inner HTML of a Facebook-style contacts column: <h3>جهات الاتصال</h3> and 5 divs class "contact" each with an avatar image from https://picsum.photos/seed/c<N>/64/64 and an Arabic name. No <html>, no <style>, no <script>, no icons, no inline sizes.' }
 ];
+
+function boRailLabels(raw) {
+  var out = String(raw || '').split('|').map(function (x) { return x.replace(/[<>]/g, '').trim(); }).filter(Boolean).slice(0, 5);
+  for (var i = out.length; i < 5; i++) out.push(BO_RAIL_DEFAULT[i]);
+  return out;
+}
+
+function boRailHtml(raw) {
+  var labels = boRailLabels(raw);
+  return '<h3>الأصدقاء</h3>' + labels.map(function (t, i) {
+    return '<a href="#"><span class="sq"><i class="ic ic-' + BO_RAIL_ICONS[i] + '"></i></span>' + t + '</a>';
+  }).join('');
+}
+
+function boBarHtml() {
+  return '<span class="logo">بو لايكي</span>' +
+    '<input class="search" type="text" placeholder="ابحث في بو لايكي">' +
+    '<span class="ico"><i class="ic ic-home"></i></span>' +
+    '<span class="ico"><i class="ic ic-friends"></i></span>' +
+    '<span class="ico"><i class="ic ic-menu"></i></span>';
+}
 
 function boAssemble(parts, title) {
   var get = function (k) { return String((parts && parts[k]) || ''); };
   return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + (title || 'بو لايكي') + '</title><style>' + BO_SHELL_CSS + '</style></head><body>' +
-    '<div class="bar">' + get('bar') + '</div>' +
+    '<div class="bar">' + boBarHtml() + '</div>' +
     '<div class="wrap">' +
     '<div class="card"><div class="stories">' + get('stories') + '</div></div>' +
-    '<div class="card rail">' + get('rail') + '</div>' +
+    '<div class="card rail">' + boRailHtml(get('rail')) + '</div>' +
     '<div id="feed">' + get('feed') + '</div>' +
     '<div class="card right">' + get('right') + '</div>' +
     '</div></body></html>';
 }
+if (typeof window !== 'undefined') { window.boAssemble = boAssemble; window.BO_SECTION_PROMPTS = BO_SECTION_PROMPTS; }
 if (typeof window !== 'undefined') { window.boAssemble = boAssemble; window.BO_SECTION_PROMPTS = BO_SECTION_PROMPTS; }
 
 /* يبني الصفحة جزء جزء: كل نداء صغير، والتجميع في الكود */
@@ -445,7 +485,7 @@ async function boBuildPage(askFn, onStep, ctx) {
     } catch (e) {
       err = String((e && e.message) || e);
     }
-    var ok = !!got && /</.test(got);
+    var ok = !!got && (S.kind === 'labels' ? /[\u0600-\u06FF]/.test(got) : /</.test(got));
     if (!ok) {
       parts[S.key] = '';
       log.push({ key: S.key, label: S.label, ms: Date.now() - t0, bytes: 0, ok: false, error: err || 'رد فاضي' });
