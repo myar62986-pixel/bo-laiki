@@ -587,7 +587,7 @@ async function boBuildPage(askFn, onStep, ctx) {
       if (onStep) onStep('بنكتب ' + S.label + ' (' + (i + 1) + ' من ' + PROMPTS.length + ')…');
       var askP = askFn([
         { role: 'system', content: 'You write one small HTML fragment for an Arabic right-to-left mobile page. Reply with raw HTML only: no markdown fences, no <html>, no <style>, no <script>, no explanation.' },
-        { role: 'user', content: S.ask + (ctx.correction ? ('\n\nملاحظة المستخدم: ' + ctx.correction) : '') }
+        { role: 'user', content: S.ask + (ctx.task ? ('\n\nاللي بنعمله: ' + String(ctx.task).slice(0, 500) + '\nاكتب كلام حقيقي عن ده بالظبط، مش وصف للكلام المطلوب.') : '') + (ctx.correction ? ('\n\nملاحظة المستخدم: ' + ctx.correction) : '') }
       ]);
       var LIMIT = (ctx.fragmentTimeoutMs || 45000);
       got = boStripFences(await Promise.race([
@@ -1170,7 +1170,7 @@ if (typeof window !== 'undefined') { window.boBuildPage = boBuildPage; }
         built = await boBuildPage(
           function (msgs) { return ask(msgs, tok); },
           function (msg) { if (!tok.dead) status('#status', msg); },
-          { title: wantsProduct ? 'منتج' : 'بو لايكي', kind: buildKind, correction: correction }
+          { title: wantsProduct ? 'منتج' : 'بو لايكي', kind: buildKind, task: task, correction: correction }
         );
       } catch (e) {
         if (tok.dead) return;
