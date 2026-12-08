@@ -625,6 +625,32 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     if (w) w.textContent = 'بيجاوب: ' + PROVIDERS[p].label + (p === 'free' ? '' : ' · ' + PROVIDERS[p].model);
   }
 
+  function arWait(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    if (sec >= 3600) { var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h + ' ساعة' + (m ? ' و' + m + ' دقيقة' : ''); }
+    if (sec >= 60) { var mm = Math.floor(sec / 60), ss = sec % 60; return mm + ' دقيقة' + (ss ? ' و' + ss + ' ثانية' : ''); }
+    return sec + ' ثانية';
+  }
+
+  function showProxyErr(e) {
+    var secs = Math.round((e && e.wait) || 0);
+    if (e && e.kind === 'minute' && secs > 0) {
+      if (S.pcd) { clearInterval(S.pcd); S.pcd = null; }
+      var lefts = secs;
+      var paint = function () {
+        status('#status', 'البروكسي مسموح له بعدد طلبات في الدقيقة. فاضل ' + arWait(lefts) + '.', true);
+      };
+      paint();
+      S.pcd = setInterval(function () {
+        lefts--;
+        if (lefts <= 0) { clearInterval(S.pcd); S.pcd = null; status('#status', 'خلاص، جرّب تاني.'); return; }
+        paint();
+      }, 1000);
+      return;
+    }
+    status('#status', String((e && e.message) || e) + (e && e.kind === 'day' ? '' : ' — جرّب تاني بعد شوية.'), true);
+  }
+
   async function ask(msgs, tok) {
     var p = provider(), key = getKey(p);
     if (p !== 'free' && p !== 'proxy' && !key) {
@@ -650,11 +676,25 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       if (!r.ok) {
         var raw = (j && (j.error && (j.error.message || j.error) || j.message)) || ('HTTP ' + r.status);
         if (p === 'proxy') {
-          var wait = (j && (j.retry_after_seconds || j.retryAfter)) || '';
-          var pe = new Error(wait
-            ? ('البروكسي مشغول دلوقتي. استنى ' + wait + ' ثانية وجرّب تاني. ' + String(raw).slice(0, 160))
-            : ('البروكسي رفض الطلب: ' + String(raw).slice(0, 220)));
-          pe.code = r.status;
+          var wait = Number((j && (j.retry_after_seconds || j.retryAfter)) || 0);
+          var errText = String((j && (j.error || j.message)) || raw || ('HTTP ' + r.status));
+          var kind = 'other';
+          if (/\(day\)/i.test(errText)) kind = 'day';
+          else if (/\(minute\)/i.test(errText)) kind = 'minute';
+          else if (r.status === 429 && wait > 120) kind = 'day';
+          else if (r.status === 429) kind = 'minute';
+          else if (r.status === 502) kind = 'quota';
+          var pe;
+          if (kind === 'day') {
+            pe = new Error('خلصت طلبات البروكسي للنهارده. مش هيشتغل تاني غير بكرة' + (wait ? ' (بعد ' + arWait(wait) + ')' : '') + '.');
+          } else if (kind === 'minute') {
+            pe = new Error('البروكسي مسموح له بعدد طلبات في الدقيقة. فاضل ' + arWait(wait) + '.');
+          } else if (kind === 'quota') {
+            pe = new Error('الموديلات مشغولة دلوقتي: ' + errText.slice(0, 320));
+          } else {
+            pe = new Error('البروكسي رفض الطلب: ' + errText.slice(0, 320));
+          }
+          pe.code = r.status; pe.kind = kind; pe.wait = wait;
           throw pe;
         }
         var msg = (p === 'free' && r.status === 402)
@@ -759,6 +799,40 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     }).join('');
   }
 
+  /* الموديل ساعات بيقطع الكود في النص: نكمّله (٣ مرات بالكتير) قبل ما نحكم عليه */
+  function looksComplete(code) {
+    var t = String(code || '');
+    if (!t.trim()) return true;
+    if (/<\/html>\s*$/i.test(t.trim())) return true;
+    if (t.indexOf('</html>') > -1 && t.indexOf('</body>') > -1) return true;
+    return false;
+  }
+
+  async function completeCode(code, tok) {
+    var out = String(code || '');
+    var rounds = 0;
+    while (!looksComplete(out) && rounds < 3) {
+      if (tok && tok.dead) break;
+      rounds++;
+      status('#status', 'الكود ناقص، بنكمّله… (' + rounds + ' من 3)');
+      var more;
+      try {
+        more = await ask([
+          { role: 'system', content: 'You finish an unfinished single-file HTML document. Reply with ONLY the remaining raw text that continues it exactly from where it stops. No explanation, no markdown fences, no repeating earlier lines.' },
+          { role: 'user', content: 'The document so far ends with these last lines:\n\n' + out.slice(-2500) + '\n\nContinue from exactly there to the end of the file.' }
+        ], tok);
+      } catch (e) {
+        if (tok && tok.dead) break;
+        status('#status', 'مش رضي يكمّل الكود: ' + ((e && e.message) || e) + ' — بنحكم على اللي وصل.', true);
+        break;
+      }
+      if (!more) break;
+      more = String(more).replace(/^\s*```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '');
+      out = out.replace(/\s+$/, '') + '\n' + more;
+    }
+    return out;
+  }
+
   async function run(correction, auto) {
     if (S.busy) { flashBusy(); return; }
     var task = taskText();
@@ -775,11 +849,13 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       if (tok.dead) return;
       endRun(tok);
       if (e && e.code === 402) startCd();
+      if (e && e.kind) { showProxyErr(e); return; }
       status('#status', 'مش رضي يكتب: ' + ((e && e.message) || e) + ' — جرّب بعد شوية.', true);
       return;
     }
     if (tok.dead) return;
-    code = await completeCode(code, tok);
+    try { code = await completeCode(code, tok); } catch (e) {}
+    if (!String(code || '').trim()) { endRun(tok); status('#status', 'رد فاضي. جرّب تاني.', true); return; }
     if (tok.dead) return;
     var secs = Math.round((Date.now() - t0) / 100) / 10;
     status('#status', 'بنشغّل الحكم…');
