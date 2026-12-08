@@ -117,6 +117,7 @@ nav button.on{color:var(--acc);background:var(--bg)}
       <p class="small dim">لو حطيت مفتاح من عندك، الصفحة بتكلم المزود على طول من تليفونك، والمفتاح بيتحفظ في تليفونك بس، ومش بيتبعت لأي حتة تانية. من غير مفتاح بنستخدم الخدمة المجانية (رد واحد كل 45 ثانية).</p>
       <label for="prov">مين يجاوب؟</label>
       <select id="prov">
+        <option value="proxy">بو لايكي — سريع</option>
         <option value="free">المجاني (من غير مفتاح)</option>
         <option value="google">Google AI Studio</option>
         <option value="groq">Groq</option>
@@ -375,6 +376,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   var ENGINE = 'https://text.pollinations.ai/openai';
   var PROVIDERS = {
     free: { label: 'المجاني (من غير مفتاح)', model: 'gpt-oss-20b', cooldown: true },
+    proxy: { label: 'بو لايكي — سريع', model: 'gpt-oss-120b على Groq' },
     google: { label: 'Google AI Studio', model: 'gemini-3.5-flash-lite' },
     groq: { label: 'Groq', model: 'openai/gpt-oss-120b' },
     openrouter: { label: 'OpenRouter', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
@@ -595,6 +597,14 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   }
 
   function buildRequest(p, key, msgs) {
+    if (p === 'proxy') {
+      var one = msgs.map(function (m) { return m.content; }).join('\n\n');
+      return {
+        url: 'https://ai-proxy.body-ai.workers.dev',
+        headers: { 'content-type': 'application/json' },
+        body: { prompt: one }
+      };
+    }
     if (p === 'free') {
       return {
         url: ENGINE, headers: { 'content-type': 'application/json' },
@@ -618,6 +628,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   }
 
   function parseResp(p, j) {
+    if (p === 'proxy') return (j && (j.text || j.content || j.output)) || '';
     if (p === 'google') {
       var c = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
       return c ? c.map(function (x) { return x.text || ''; }).join('') : '';
@@ -653,7 +664,15 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       var j = null;
       try { j = await r.json(); } catch (e) {}
       if (!r.ok) {
-        var raw = (j && j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
+        var raw = (j && (j.error && (j.error.message || j.error) || j.message)) || ('HTTP ' + r.status);
+        if (p === 'proxy') {
+          var wait = (j && (j.retry_after_seconds || j.retryAfter)) || '';
+          var pe = new Error(wait
+            ? ('البروكسي مشغول دلوقتي. استنى ' + wait + ' ثانية وجرّب تاني. ' + String(raw).slice(0, 160))
+            : ('البروكسي رفض الطلب: ' + String(raw).slice(0, 220)));
+          pe.code = r.status;
+          throw pe;
+        }
         var msg = (p === 'free' && r.status === 402)
           ? 'الخدمة المجانية قالت: رد واحد كل 45 ثانية'
           : (PROVIDERS[p].label + ' رفض الطلب: ' + String(raw).slice(0, 220));
@@ -663,6 +682,10 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       }
       var txt = parseResp(p, j);
       if (!String(txt).trim()) throw new Error('رد فاضي من ' + PROVIDERS[p].label);
+      if (p === 'proxy' && j) {
+        var who = $('#who');
+        if (who) who.textContent = 'بيجاوب: ' + (j.provider || 'Groq') + ' · ' + (j.model || PROVIDERS.proxy.model) + (j.fallback_from ? (' (بديل عن ' + j.fallback_from + ')') : '');
+      }
       if (p === 'free') startCd();
       return strip(txt);
     } finally { clearTimeout(to); clearTimeout(slow); }
