@@ -1,151 +1,126 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e13">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
-<title>بو لايكي — بيئة تدريب الموديل</title>
+<title>بو لايكي</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 :root{
-  --bg:#0b0e13;--card:#141922;--card2:#1a2130;--line:#26303f;--txt:#e9eff8;--dim:#95a3b8;
-  --ok:#22c55e;--bad:#f05252;--acc:#38bdf8;--warn:#f59e0b;
+  --bg:#f6f6f7;--card:#ffffff;--line:#e3e5e9;--txt:#15181d;--dim:#5c6675;--acc:#1a6ef5;--ok:#128a3f;--bad:#c0392b;
 }
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
-  font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
-body{padding-bottom:92px}
-header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0b0e13 70%,rgba(11,14,19,.85));backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 14px 10px}
-header h1{margin:0;font-size:22px;letter-spacing:.2px}
-header p{margin:4px 0 0;color:var(--dim);font-size:13px}
-.chip{display:inline-block;margin-top:8px;background:var(--card2);border:1px solid var(--line);color:var(--dim);
-  font-size:12px;padding:4px 10px;border-radius:999px}
-main{padding:12px;max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
-.card h2{margin:0 0 8px;font-size:17px}
-.card h3{margin:14px 0 6px;font-size:15px;color:var(--txt)}
-p{margin:8px 0}
+html[data-theme="dark"]{--bg:#111418;--card:#181d24;--line:#28313d;--txt:#eef2f7;--dim:#9aa7b8;--acc:#5aa2ff;--ok:#4ade80;--bad:#ff6b6b}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.75;padding-bottom:88px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:24px;font-weight:700}
+header p{margin:6px 0 0;color:var(--dim);font-size:14px;line-height:1.6}
+#theme{flex:0 0 auto;min-width:52px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:12px;font-size:20px;font-family:inherit;cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:14px 14px 8px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+h2{margin:0 0 10px;font-size:19px;font-weight:700}
+p{margin:10px 0}
 .dim{color:var(--dim)}
-.small{font-size:13px}
-.btn{display:block;width:100%;min-height:52px;margin:10px 0 0;border:1px solid var(--line);border-radius:14px;
-  background:var(--card2);color:var(--txt);font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;cursor:pointer}
-.btn:active{transform:scale(.99)}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#04121c}
-.btn[disabled]{opacity:.5}
-.btn.ghost{background:transparent}
-textarea,input{width:100%;background:#0f141d;color:var(--txt);border:1px solid var(--line);border-radius:12px;
-  padding:12px;font-family:inherit;font-size:16px;line-height:1.6;margin-top:6px;min-height:52px}
-textarea.code-input,pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;direction:ltr;text-align:left}
-textarea.code-input{min-height:300px;white-space:pre;overflow:auto}
-label{display:block;margin-top:12px;font-size:14px;color:var(--dim)}
-.status{margin-top:10px;font-size:14px;color:var(--dim);min-height:22px}
+.small{font-size:15px;line-height:1.65}
+textarea{display:block;width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px;line-height:1.7;min-height:60px}
+textarea#mycode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.6;min-height:320px;white-space:pre;overflow:auto;direction:ltr;text-align:left}
+.btn{display:block;width:100%;min-height:54px;margin-top:12px;border:1px solid var(--acc);border-radius:12px;background:var(--acc);color:#fff;font-family:inherit;font-size:18px;font-weight:600;padding:12px 14px;cursor:pointer}
+.btn.plain{background:transparent;color:var(--txt);border-color:var(--line)}
+.btn:disabled{opacity:.45}
+label{display:block;margin-top:12px;color:var(--dim);font-size:15px}
+.status{margin-top:10px;font-size:15px;color:var(--dim);min-height:24px}
 .status.err{color:var(--bad)}
-.status.busy{color:var(--acc)}
-.verdict{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
-.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
-.reason{margin-top:8px;font-size:14px;color:var(--dim)}
-.checks{list-style:none;margin:10px 0 0;padding:0}
-.checks li{border-top:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:8px;align-items:flex-start}
-.checks li:first-child{border-top:0}
-.checks .mark{flex:0 0 18px;font-weight:700}
-.checks .ok .mark{color:var(--ok)}.checks .bad .mark{color:var(--bad)}
-.checks .name{font-weight:600}
-.checks .det{color:var(--dim);display:block;font-size:13px}
-.frame-host{width:100%;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
-details{margin-top:10px}
-summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px 0}
-pre.code{background:#0f141d;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;max-height:320px;margin:10px 0 0;white-space:pre;line-height:1.5}
-.facts{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--dim)}
-.facts li{margin:4px 0}
-.facts b{color:var(--txt);font-weight:600}
-.row{display:flex;gap:10px;margin-top:10px}
-.row .btn{margin-top:0}
-.attempt{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.attempt:first-child{border-top:0;margin-top:0;padding-top:0}
-.attempt .head{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
-.tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
-.tag.ok{color:#062b13;background:var(--ok);border-color:var(--ok)}
-.tag.bad{color:#2b0606;background:var(--bad);border-color:var(--bad)}
-.tag.you{background:var(--card2);color:var(--dim)}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#0f141d;border-top:1px solid var(--line);
-  padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;min-height:56px;background:transparent;border:0;color:var(--dim);font-family:inherit;font-size:13px;font-weight:600;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border-radius:12px}
-nav button.on{color:var(--acc);background:rgba(56,189,248,.08)}
-nav .ico{font-size:18px;line-height:1}
-.linkbtn{background:none;border:0;color:var(--acc);font-family:inherit;font-size:15px;padding:0;cursor:pointer;text-decoration:underline}
-.badge{font-size:12px;color:var(--dim)}
-.note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:10px;font-size:13px;color:#f8d99b}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.verdict{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.verdict .dot{width:12px;height:12px;border-radius:50%;background:var(--dim)}
+.verdict.ok .dot{background:var(--ok)}.verdict.bad .dot{background:var(--bad)}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+ul.checks{list-style:none;margin:10px 0 0;padding:0}
+ul.checks li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}
+ul.checks li:first-child{border-top:0}
+ul.checks .ok{color:var(--ok)}ul.checks .bad{color:var(--bad)}
+ul.checks .det{display:block;color:var(--dim)}
+.frame-host{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--dim)}
+details[open] summary::before{content:"▾ "}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;direction:ltr;text-align:left;white-space:pre}
+ul.facts{margin:8px 0 0;padding-inline-start:20px;font-size:15px;color:var(--dim)}
+ul.facts li{margin:6px 0}
+ul.facts b{color:var(--txt)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:58px;background:none;border:0;color:var(--dim);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:10px}
+nav button.on{color:var(--acc);background:var(--bg)}
+.row{display:flex;gap:10px}
+.row .btn{margin-top:12px}
+.attempt{padding:12px 0;border-top:1px solid var(--line)}
+.attempt:first-child{border-top:0;padding-top:0}
+.attempt .head{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;border:1px solid var(--line)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}
 </style>
 </head>
 <body>
 <header>
-  <h1>بو لايكي</h1>
-  <p>بيئة بتخلي الموديل يكتب كود، والحكم بيختبره في متصفح حقيقي، وإنت بتصحح له بكلامك.</p>
-  <span class="chip">الحكم: 13 فحص · الموديل: gpt-oss-20b مجاني</span>
+  <div>
+    <h1>بو لايكي</h1>
+    <p>الموديل بيكتب كود، والحكم بيختبره في متصفح، وإنت بتصحح له بكلامك.</p>
+  </div>
+  <button id="theme" type="button" aria-label="غيّر الوضع">◐</button>
 </header>
 
 <main>
-  <!-- ================= درّب الموديل ================= -->
   <section id="view-train">
     <div class="card">
-      <h2>١. المهمة</h2>
-      <p class="dim small">المهمة الأساسية: صفحة فيها رقم وزر، كل دوسة تزوّد الرقم واحد. الحكم بيختبر القواعد دي بالأرقام. تقدر تضيف طلباتك فوقيها.</p>
-      <label for="extra">أي حاجة زيادة عايزها؟ (اختياري)</label>
-      <textarea id="extra" rows="2" placeholder="مثال: خلي الزر أخضر والرقم كبير في النص"></textarea>
-      <button class="btn primary" id="btnRun">خليه يكتب الملف</button>
-      <div id="cooldown" class="status" hidden></div>
+      <h2>المهمة</h2>
+      <p class="small dim">صفحة فيها رقم وزر، كل دوسة تزوّد الرقم واحد، ومفيش سقف. الحكم بيختبر القواعد دي بالأرقام.</p>
+      <label for="extra">حاجة زيادة عايزها؟ (اختياري)</label>
+      <textarea id="extra" rows="2" placeholder="مثال: الزر أخضر والرقم كبير"></textarea>
+      <button class="btn" id="btnRun" type="button">خليه يكتب</button>
+      <div id="cd" class="status"></div>
       <div id="status" class="status"></div>
     </div>
 
     <div class="card" id="verdictCard" hidden>
       <div id="verdictHead"></div>
-      <p class="badge" style="margin-top:12px">صفحته زي ما هتبان على تليفونك (اتفحصت على شاشة 412×915):</p>
       <div id="frameHost" class="frame-host"></div>
-      <details id="checksWrap">
-        <summary>الفحص فحص (13)</summary>
-        <ul id="checks" class="checks"></ul>
-      </details>
-      <button class="btn" id="btnDownloadPass" hidden>نزّل الملف اللي نجح</button>
+      <details id="checksWrap"><summary>الفحص فحص</summary><ul id="checks" class="checks"></ul></details>
+      <button class="btn plain" id="btnDownloadPass" type="button" hidden>نزّل الملف اللي نجح</button>
     </div>
 
     <div class="card" id="fixCard" hidden>
-      <h2>٢. قول له إيه الغلط</h2>
-      <p class="dim small">اكتب بكلامك إنت. الحكم بيوصله كمان أسباب الفشل بالأرقام، وإنت بتضيف اللي شايفه.</p>
-      <textarea id="correction" rows="3" placeholder="مثال: الزر صغير ومش واضح، كبّره وخلي الرقم في نص الشاشة"></textarea>
-      <button class="btn ghost" id="btnFill">خد كلام الحكم وحطه هنا</button>
-      <button class="btn primary" id="btnFix">ابعت التصحيح وخليه يحاول تاني</button>
+      <h2>قول له إيه الغلط</h2>
+      <p class="small dim">اكتب بكلامك. الحكم بيوصله كمان أسباب الفشل بالأرقام.</p>
+      <textarea id="correction" rows="3" placeholder="مثال: الزر صغير، كبّره وخلي الرقم في النص"></textarea>
+      <button class="btn plain" id="btnFill" type="button">خد كلام الحكم</button>
+      <button class="btn" id="btnFix" type="button">ابعت التصحيح وجرّب تاني</button>
     </div>
 
     <div class="card" id="attemptsCard" hidden>
       <h2>المحاولات</h2>
-      <p class="dim small" id="attemptsSummary"></p>
+      <p class="small dim" id="attemptsSummary"></p>
       <div id="attempts"></div>
-      <button class="btn ghost" id="btnReset">امسح المحاولات وابدأ من الأول</button>
     </div>
 
     <div class="card">
-      <details>
-        <summary>الحكم بيختبر إيه بالظبط؟</summary>
-        <ol class="dim small" id="checkList"></ol>
-      </details>
-      <details>
-        <summary>المحرك: مين بيكتب الكود وفين</summary>
-        <p class="dim small">الموديل اللي بيكتب هنا هو <b>gpt-oss-20b</b> على خدمة استدلال مجانية مفتوحة (Pollinations)، بتتكلم معاها الصفحة على طول من غير أي سيرفر بتاعنا. مفيش مفتاح ولا كارت ولا حساب.</p>
-        <p class="dim small">الحد الحقيقي: الخدمة المجانية بتسمح <b>برد واحد كل 45 ثانية</b> لكل شبكة. عشان كده بعد كل محاولة فيه عدّاد 45 ثانية قبل ما تقدر تطلب محاولة جديدة. المحاولة نفسها بتاخد من ثانية لعشر ثواني.</p>
-        <p class="dim small">الحكم نفسه بيشتغل جوه تليفونك، في إطار مقفول ما يقدرش يلمس الصفحة دي.</p>
+      <details><summary>الحكم بيختبر إيه؟</summary><ol class="small dim" id="checkList"></ol></details>
+      <details><summary>مين بيكتب الكود وفين</summary>
+        <p class="small dim">gpt-oss-20b على خدمة مجانية مفتوحة، من غير مفتاح ولا كارت ولا سيرفر بتاعنا. الحد: رد واحد كل 45 ثانية، والصفحة فيها عدّاد.</p>
+        <p class="small dim">الحكم بيشتغل جوه تليفونك في إطار مقفول ما يقدرش يلمس الصفحة دي.</p>
       </details>
     </div>
   </section>
 
-  <!-- ================= اكتب إنت ================= -->
   <section id="view-mine" hidden>
     <div class="card">
       <h2>اكتب صفحتك إنت</h2>
-      <p class="dim small">عدّل الكود براحتك، وبعدين شغّل نفس الحكم اللي بيحكم على الموديل.</p>
-      <textarea id="mycode" class="code-input" spellcheck="false">&lt;!DOCTYPE html&gt;
+      <p class="small dim">عدّل الكود، وبعدين دوس شغّل الحكم. المعاينة بتتحدث بس لما تدوس.</p>
+      <textarea id="mycode" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -170,46 +145,32 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 &lt;/body&gt;
 &lt;/html&gt;
 </textarea>
+      <button class="btn" id="btnJudge" type="button">شغّل الحكم</button>
       <div class="row">
-        <button class="btn primary" id="btnJudge">شغّل الحكم</button>
-      </div>
-      <div class="row">
-        <button class="btn ghost" id="btnDownloadMine">نزّل ملفي</button>
-        <button class="btn ghost" id="btnLoadModel">هات كود الموديل</button>
+        <button class="btn plain" id="btnDownloadMine" type="button">نزّل ملفي</button>
+        <button class="btn plain" id="btnLoadModel" type="button">هات كود الموديل</button>
       </div>
       <div id="myStatus" class="status"></div>
     </div>
     <div class="card" id="myVerdictCard" hidden>
       <div id="myVerdictHead"></div>
-      <p class="badge" style="margin-top:12px">صفحتك زي ما هتبان على تليفونك (اتفحصت على شاشة 412×915):</p>
       <div id="myFrameHost" class="frame-host"></div>
-      <details>
-        <summary>الفحص فحص</summary>
-        <ul id="myChecks" class="checks"></ul>
-      </details>
+      <details><summary>الفحص فحص</summary><ul id="myChecks" class="checks"></ul></details>
     </div>
   </section>
 
-  <!-- ================= الشغل ================= -->
   <section id="view-feed" hidden>
     <div class="card">
-      <h2>الخطوة ١ — الحكم (checker.mjs)</h2>
-      <p>ده الملف اللي بيحكم على كود الموديل. بيفتح الكود في كروم حقيقي، بيستنى الصفحة تترسم، بيدور على زر، بيدوس عليه دوس ماوس حقيقي، وبيقرا الرقم من الشاشة. وفي الآخر بيقول نجح، أو فشل ومعاه السبب بالحرف.</p>
-      <h3>قرارين مهمين</h3>
-      <ul class="facts">
-        <li><b>الدوس من برة الصفحة</b>، مش نداء لدالة جوه الصفحة. لو الصفحة بتقول "أنا شغالة" وهي مش شغالة، الدوس الحقيقي يفضحها.</li>
-        <li><b>ثانية كاملة سكوت قبل الدوس</b> عشان يمسك أي صفحة بتعد لوحدها بالساعة.</li>
-        <li><b>124 دوسة</b> عشان يمسك أي سقف مخفي (زي ما حصل: الموديل وقّف عند 100).</li>
-      </ul>
-      <h3>اللي حصل لما شغلته فعلاً</h3>
-      <ul class="facts">
-        <li>صفحة سليمة: <b>نجحت 13 من 13</b>.</li>
-        <li>صفحة فيها الزر 51×21 بكسل ومفيش رقم ظاهر: <b>فشلت في فحصين</b>.</li>
-        <li>صفحة بتعد لوحدها كل ربع ثانية: <b>فشلت في 4 فحوص</b> (الرقم اتغير من 2 لـ 7 من غير دوسة).</li>
-        <li>صفحة بتقف عند 100: <b>فشلت</b> في السقف: بعد 124 دوسة 0 ← 100 والمطلوب 124.</li>
-        <li>كود الموديل الحقيقي (gpt-oss-20b) اللي جبته وأنا بجرب: <b>نجح 13 من 13</b> — يعني الحكم مش بيرفض كل حاجة.</li>
-      </ul>
-      <details><summary>الكود كامل</summary><pre class="code">#!/usr/bin/env node
+      <details>
+        <summary>الخطوة ١ — الحكم (checker.mjs)</summary>
+        <p class="small">بيفتح كود الموديل في كروم حقيقي، بيستنى الصفحة تترسم، بيدور على زر، بيدوس عليه دوس ماوس حقيقي، وبيقرا الرقم من الشاشة. مفيش حاجة بتنجح لأن حد قال إنها ناجحة.</p>
+        <ul class="facts">
+          <li>صفحة سليمة: <b>13 من 13</b>.</li>
+          <li>زر 51×21 ومفيش رقم ظاهر: <b>فشلت في فحصين</b>.</li>
+          <li>بتعد لوحدها كل ربع ثانية: <b>فشلت في 4 فحوص</b>.</li>
+          <li>بتقف عند 100: <b>فشلت</b> — بعد 124 دوسة 0 ← 100 والمطلوب 124.</li>
+        </ul>
+        <pre>#!/usr/bin/env node
 // بو لايكي — the checker (الحكم).
 // Judges a candidate HTML file by loading it in a real headless Chrome, clicking the
 // button with real mouse events, and reading the number back off the page.
@@ -230,247 +191,17 @@ const TASK = arg(&#x27;task&#x27;, &#x27;button-counter&#x27;);
 const SHOT_DIR = arg(&#x27;shot-dir&#x27;, null);
 const AS_JSON = argv.includes(&#x27;--json&#x27;);
 const TAG = arg(&#x27;tag&#x27;, &#x27;attempt&#x27;);
-
-if (!FILE || !fs.existsSync(FILE)) { console.error(&#x27;checker: candidate file not found: &#x27; + FILE); process.exit(2); }
-
-/* ---------------- CDP plumbing (no dependencies) ---------------- */
-class CDP {
-  constructor(ws) {
-    this.ws = ws; this.seq = 0; this.pending = new Map(); this.handlers = new Map();
-    ws.addEventListener(&#x27;message&#x27;, (ev) =&gt; {
-      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-      if (msg.id &amp;&amp; this.pending.has(msg.id)) {
-        const { res, rej } = this.pending.get(msg.id); this.pending.delete(msg.id);
-        msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
-      } else if (msg.method) {
-        for (const h of this.handlers.get(msg.method) || []) h(msg.params, msg.sessionId);
-      }
-    });
-  }
-  send(method, params = {}, sessionId) {
-    const id = ++this.seq;
-    const p = new Promise((res, rej) =&gt; this.pending.set(id, { res, rej }));
-    this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    return p;
-  }
-  on(method, fn) { if (!this.handlers.has(method)) this.handlers.set(method, []); this.handlers.get(method).push(fn); }
-}
-
-const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
-
-async function launchChrome() {
-  const port = 9500 + Math.floor(Math.random() * 400);
-  const udd = fs.mkdtempSync(path.join(os.tmpdir(), &#x27;bo-chrome-&#x27;));
-  const proc = spawn(&#x27;google-chrome&#x27;, [
-    &#x27;--headless&#x27;, &#x27;--disable-gpu&#x27;, &#x27;--no-sandbox&#x27;, &#x27;--no-first-run&#x27;, &#x27;--no-default-browser-check&#x27;,
-    &#x27;--disable-extensions&#x27;, &#x27;--mute-audio&#x27;, &#x27;--hide-scrollbars&#x27;, &#x27;--disable-dev-shm-usage&#x27;,
-    &#x27;--window-size=420,900&#x27;, &#x27;--force-device-scale-factor=1&#x27;, &#x27;--allow-file-access-from-files&#x27;,
-    `--user-data-dir=${udd}`, `--remote-debugging-port=${port}`, &#x27;about:blank&#x27;,
-  ], { stdio: [&#x27;ignore&#x27;, &#x27;ignore&#x27;, &#x27;pipe&#x27;] });
-  const deadline = Date.now() + 20000;
-  while (Date.now() &lt; deadline) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (r.ok) return { proc, port, udd, version: await r.json() };
-    } catch {}
-    await sleep(150);
-  }
-  proc.kill(&#x27;SIGKILL&#x27;);
-  throw new Error(&#x27;chrome did not start listening on &#x27; + port);
-}
-
-/* ---------------- in-page probe ---------------- */
-const PROBE = `(() =&gt; {
-  const vis = (el) =&gt; {
-    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    return r.width &gt; 0 &amp;&amp; r.height &gt; 0 &amp;&amp; cs.visibility !== &#x27;hidden&#x27; &amp;&amp; cs.display !== &#x27;none&#x27; &amp;&amp; parseFloat(cs.opacity || &#x27;1&#x27;) &gt; 0.05;
-  };
-  const box = (el) =&gt; { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
-  const btns = [...document.querySelectorAll(&#x27;button,[role=button],input[type=button],input[type=submit]&#x27;)].filter(vis);
-  const buttons = btns.map((b) =&gt; ({
-    tag: b.tagName, label: (b.innerText || b.value || &#x27;&#x27;).trim().slice(0, 40),
-    disabled: !!b.disabled, rect: box(b), fs: parseFloat(getComputedStyle(b).fontSize) || 0,
-  }));
-  const numbers = [];
-  for (const el of document.querySelectorAll(&#x27;body *&#x27;)) {
-    if (el.closest(&#x27;button,[role=button],input,textarea,select&#x27;)) continue;
-    if (!vis(el)) continue;
-    const t = (el.textContent || &#x27;&#x27;).trim();
-    let mode = null, val = null;
-    if (/^-?\\d+$/.test(t)) { mode = &#x27;alone&#x27;; val = parseInt(t, 10); }
-    else if (t.length &lt;= 30 &amp;&amp; /(-?\\d+)$/.test(t) &amp;&amp; !/\\d.*\\d/.test(t.replace(/^[^\\d-]*/, &#x27;&#x27;))) {
-      mode = &#x27;labelled&#x27;; val = parseInt(t.match(/(-?\\d+)$/)[1], 10);
-    }
-    if (mode === null) continue;
-    if ([...el.children].some((c) =&gt; /^-?\\d+$/.test((c.textContent || &#x27;&#x27;).trim()))) continue;
-    numbers.push({ tag: el.tagName, id: el.id || &#x27;&#x27;, cls: String(el.className || &#x27;&#x27;).slice(0, 30),
-      value: val, mode, rect: box(el), fs: parseFloat(getComputedStyle(el).fontSize) || 0 });
-  }
-  const bodyText = document.body ? document.body.innerText.trim() : &#x27;&#x27;;
-  const big = [...document.querySelectorAll(&#x27;body *&#x27;)].some((el) =&gt; { const r = el.getBoundingClientRect(); return vis(el) &amp;&amp; r.width * r.height &gt; 400; });
-  return { url: location.href, title: document.title, bodyLen: bodyText.length,
-    bodyText: bodyText.slice(0, 240), big, buttons, numbers, marker: window.__boMarker || null };
-})()`;
-
-/* ---------------- the run ---------------- */
-const checks = [];
-const add = (name, ok, detail) =&gt; { checks.push({ name, ok: !!ok, detail }); return ok; };
-const result = (pass, reason, extra = {}) =&gt; ({
-  task: TASK, file: FILE, pass, reason, checks, ...extra,
-});
-
-let chrome, cdp, sid, shot = null;
-const loadErrors = [];
-try {
-  chrome = await launchChrome();
-  const target = await (async () =&gt; {
-    const r = await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: &#x27;PUT&#x27; });
-    return r.json();
-  })();
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res, rej) =&gt; { ws.addEventListener(&#x27;open&#x27;, res); ws.addEventListener(&#x27;error&#x27;, () =&gt; rej(new Error(&#x27;ws failed&#x27;))); });
-  cdp = new CDP(ws);
-  const att = await cdp.send(&#x27;Target.attachToTarget&#x27;, { targetId: target.id, flatten: true });
-  sid = att.sessionId;
-
-  cdp.on(&#x27;Runtime.exceptionThrown&#x27;, (p) =&gt; {
-    const d = p.exceptionDetails || {};
-    loadErrors.push((d.exception &amp;&amp; (d.exception.description || d.exception.value)) || d.text || &#x27;unknown error&#x27;);
-  });
-  cdp.on(&#x27;Page.javascriptDialogOpening&#x27;, async (p) =&gt; {
-    loadErrors.push(&#x27;page opened a &#x27; + p.type + &#x27; dialog: &#x27; + (p.message || &#x27;&#x27;).slice(0, 80));
-    try { await cdp.send(&#x27;Page.handleJavaScriptDialog&#x27;, { accept: false }, sid); } catch {}
-  });
-
-  const ev = async (expr) =&gt; {
-    const r = await cdp.send(&#x27;Runtime.evaluate&#x27;, { expression: expr, returnByValue: true, awaitPromise: true }, sid);
-    if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception &amp;&amp; r.exceptionDetails.exception.description) || r.exceptionDetails.text || &#x27;evaluate error&#x27;);
-    return r.result.value;
-  };
-  const probe = () =&gt; ev(PROBE);
-  const clickAt = async (x, y) =&gt; {
-    const base = { x, y, button: &#x27;left&#x27;, buttons: 1, clickCount: 1, pointerType: &#x27;mouse&#x27; };
-    await cdp.send(&#x27;Input.dispatchMouseEvent&#x27;, { type: &#x27;mouseMoved&#x27;, x, y, pointerType: &#x27;mouse&#x27; }, sid);
-    await cdp.send(&#x27;Input.dispatchMouseEvent&#x27;, { type: &#x27;mousePressed&#x27;, ...base }, sid);
-    await sleep(30);
-    await cdp.send(&#x27;Input.dispatchMouseEvent&#x27;, { type: &#x27;mouseReleased&#x27;, ...base, buttons: 0 }, sid);
-  };
-
-  await cdp.send(&#x27;Page.enable&#x27;, {}, sid);
-  await cdp.send(&#x27;Runtime.enable&#x27;, {}, sid);
-
-  // --- load the candidate ---
-  const url = pathToFileURL(path.resolve(FILE)).href;
-  let loaded = false;
-  const loadedP = new Promise((res) =&gt; { cdp.on(&#x27;Page.loadEventFired&#x27;, () =&gt; res(true)); setTimeout(() =&gt; res(false), 10000); });
-  try { await cdp.send(&#x27;Page.navigate&#x27;, { url }, sid); } catch (e) { loadErrors.push(&#x27;navigation failed: &#x27; + e.message); }
-  loaded = await loadedP;
-  await sleep(350);
-
-  let p = await probe();
-  add(&#x27;page_loads&#x27;, loaded, loaded ? &#x27;page reached load event&#x27; : &#x27;the page never fired a load event within 10s&#x27;);
-  add(&#x27;page_renders&#x27;, p.bodyLen &gt; 0 &amp;&amp; p.big, `visible text length ${p.bodyLen}, any visible block: ${p.big}` + (p.bodyLen ? ` — text starts &quot;${p.bodyText.slice(0, 60)}&quot;` : &#x27; — the page shows nothing&#x27;));
-  add(&#x27;no_load_errors&#x27;, loadErrors.length === 0, loadErrors.length ? &#x27;JavaScript error on the page: &#x27; + loadErrors[0].split(&#x27;\n&#x27;)[0].slice(0, 200) : &#x27;no uncaught errors on load&#x27;);
-
-  // --- button ---
-  const btnOk = add(&#x27;button_present&#x27;, p.buttons.length &gt;= 1, p.buttons.length ? `found ${p.buttons.length} visible button(s): ` + p.buttons.map((b) =&gt; `&quot;${b.label}&quot;`).join(&#x27;, &#x27;) : &#x27;no visible button on the page&#x27;);
-  if (!btnOk) { finish(); }
-  const btn = p.buttons.slice().sort((a, b) =&gt; (b.rect.w * b.rect.h) - (a.rect.w * a.rect.h))[0];
-  const tapOk = add(&#x27;button_phone_sized&#x27;, btn.rect.w &gt;= 44 &amp;&amp; btn.rect.h &gt;= 44 &amp;&amp; btn.rect.x &gt;= 0 &amp;&amp; btn.rect.y &gt;= 0 &amp;&amp; btn.rect.x + btn.rect.w &lt;= 420 &amp;&amp; btn.rect.y + btn.rect.h &lt;= 900,
-    `button is ${Math.round(btn.rect.w)}x${Math.round(btn.rect.h)} at (${Math.round(btn.rect.x)},${Math.round(btn.rect.y)}) in a 420x900 phone screen; needs at least 44x44 and fully on screen`);
-  add(&#x27;button_enabled&#x27;, !btn.disabled, btn.disabled ? &#x27;the button is disabled&#x27; : &#x27;button is enabled&#x27;);
-
-  // --- number display ---
-  const pick = (probeRes) =&gt; probeRes.numbers.slice().sort((a, b) =&gt; (b.fs - a.fs) || (b.rect.w * b.rect.h - a.rect.w * a.rect.h))[0];
-  const num = pick(p);
-  const numOk = add(&#x27;number_shown&#x27;, !!num, num ? `number on screen: ${num.value} (${num.mode} text, font ${Math.round(num.fs)}px)` : &#x27;no number is displayed on the page — the counter has nothing to show&#x27;);
-  if (!numOk) { finish(); }
-
-  // reload marker: if this disappears the page reloaded itself
-  await ev(&#x27;window.__boMarker = 1; true&#x27;);
-
-  // --- idle stability (a page that counts on a timer is not a button counter) ---
-  const idleA = pick(await probe());
-  await sleep(1200);
-  const idleB = pick(await probe());
-  const idleOk = add(&#x27;number_idle_stable&#x27;, idleA &amp;&amp; idleB &amp;&amp; idleA.value === idleB.value,
-    idleA &amp;&amp; idleB ? (idleA.value === idleB.value ? `stayed at ${idleA.value} for 1.2s with no click` : `the number changed on its own from ${idleA.value} to ${idleB.value} without any click`) : &#x27;the number disappeared while idle&#x27;);
-
-  // --- real clicks ---
-  const cx = btn.rect.x + btn.rect.w / 2, cy = btn.rect.y + btn.rect.h / 2;
-  const start = idleB ? idleB.value : (num ? num.value : 0);
-  await clickAt(cx, cy);
-  await sleep(150);
-  let after1 = pick(await probe());
-  add(&#x27;click_adds_one&#x27;, after1 &amp;&amp; after1.value === start + 1,
-    after1 ? `after 1 click: ${start} -&gt; ${after1.value} (expected ${start + 1})` : &#x27;the number disappeared after clicking&#x27;);
-
-  for (let i = 0; i &lt; 3; i++) { await clickAt(cx, cy); await sleep(110); }
-  let after4 = pick(await probe());
-  add(&#x27;click_adds_one_repeatedly&#x27;, after4 &amp;&amp; after4.value === start + 4,
-    after4 ? `after 4 clicks total: ${start} -&gt; ${after4.value} (expected ${start + 4})` : &#x27;the number disappeared after repeated clicks&#x27;);
-
-  // --- no hidden upper limit: keep clicking far past 100 ---
-  for (let i = 0; i &lt; 120; i++) { await clickAt(cx, cy); await sleep(10); }
-  const afterMany = pick(await probe());
-  add(&#x27;counter_has_no_cap&#x27;, afterMany &amp;&amp; afterMany.value === start + 124,
-    afterMany ? `after 124 clicks total: ${start} -&gt; ${afterMany.value} (expected ${start + 124})` : &#x27;the number disappeared after many clicks&#x27;);
-
-  await sleep(700);
-  let after4b = pick(await probe());
-  add(&#x27;number_stable_after_clicks&#x27;, afterMany &amp;&amp; after4b &amp;&amp; afterMany.value === after4b.value,
-    afterMany &amp;&amp; after4b ? (afterMany.value === after4b.value ? `held at ${after4b.value} after clicking stopped` : `kept moving after clicking stopped: ${afterMany.value} -&gt; ${after4b.value}`) : &#x27;the number disappeared&#x27;);
-
-  const m = await ev(&#x27;window.__boMarker || null&#x27;);
-  add(&#x27;page_not_reloaded&#x27;, m === 1, m === 1 ? &#x27;the page never reloaded or navigated during the test&#x27; : &#x27;the page reloaded or navigated away while being tested&#x27;);
-
-  // --- evidence screenshot ---
-  try {
-    const s = await cdp.send(&#x27;Page.captureScreenshot&#x27;, { format: &#x27;png&#x27; }, sid);
-    if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); shot = path.join(SHOT_DIR, `${TAG}.png`); fs.writeFileSync(shot, Buffer.from(s.data, &#x27;base64&#x27;)); }
-  } catch {}
-
-  finish({ observed: { start, after1: after1 ? after1.value : null, after4: after4 ? after4.value : null, after124: afterMany ? afterMany.value : null, after4b: after4b ? after4b.value : null }, shot });
-} catch (e) {
-  finish({ error: String(e &amp;&amp; e.message || e) });
-}
-
-function finish(extra = {}) {
-  const failed = checks.filter((c) =&gt; !c.ok);
-  const pass = failed.length === 0;
-  const reason = pass ? &#x27;all &#x27; + checks.length + &#x27; checks passed&#x27; : `${failed.length} of ${checks.length} checks failed; first: [${failed[0].name}] ${failed[0].detail}`;
-  const out = result(pass, reason, { ...extra, failed: failed.map((f) =&gt; ({ name: f.name, detail: f.detail })) });
-  if (AS_JSON) console.log(JSON.stringify(out, null, 2));
-  else {
-    console.log((pass ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;) + &#x27;  &#x27; + reason);
-    for (const c of checks) console.log(`  ${c.ok ? &#x27;ok  &#x27; : &#x27;FAIL&#x27;} ${c.name}: ${c.detail}`);
-  }
-  try { chrome &amp;&amp; chrome.proc.kill(&#x27;SIGKILL&#x27;); } catch {}
-  try { chrome &amp;&amp; fs.rmSync(chrome.udd, { recursive: true, force: true }); } catch {}
-  process.exit(pass ? 0 : 1);
-}
-</pre></details>
+</pre>
+      </details>
     </div>
-
     <div class="card">
-      <h2>الخطوة ٢ — الحلقة (loop.mjs)</h2>
-      <p>الحلقة بتلف على الحكم: بتطلب من الموديل يكتب، الحكم يختبر، لو فشل ترجع له سبب الفشل وتلميح إصلاح صغير، وتاني، لحد ما ينجح. وكل محاولة بتتسجل — الفاشلة والناجحة — بالرقم والوقت والسبب.</p>
-      <h3>التشغيل الأخير — الموديل Qwen2.5-Coder-1.5B (محلي، مجاني)</h3>
-      <ul class="facts">
-        <li><b>3 محاولات</b>، نجح في التالتة.</li>
-        <li>محاولة 1: فشلت في <b>counter_has_no_cap</b>: بعد 124 دوسة 0 ← 100 والمطلوب 124. توليد 48.4 ثانية، فحص 12.0 ثانية.</li>
-        <li>محاولة 2: نفس الفشل بالحرف. توليد 59.3 ثانية، فحص 12.0 ثانية.</li>
-        <li>محاولة 3: <b>نجحت 13 من 13</b>. توليد 57.1 ثانية، فحص 12.0 ثانية.</li>
-      </ul>
-      <div class="note" style="margin-top:10px">أهم حاجة في التشغيل كله: <b>الحكم نفسه كان غلط</b> في أول مرة. المحاولة 3 اتقال عليها فاشلة، والسبب إن الحكم كان بيدوس على إحداثيات ثابتة، والصفحة دي بتحط الرقم والزر في صف في النص، فالزر بيتحرك لجنب لما الرقم يوصل 3 أرقام. الحكم اتصلح (بقى بيلاقي الزر من جديد قبل كل مجموعة دوسات) واتعاد الفحص: <b>13 من 13</b>. يعني البيئة بتتصحح هي كمان، مش الموديل بس.</div>
-      <h3>التشغيل الأول — الموديل Qwen2.5-Coder-0.5B (محلي، مجاني)</h3>
-      <ul class="facts">
-        <li><b>5 محاولات</b>: 4 فشلوا وواحدة نجحت.</li>
-        <li>الأربعة فشلوا في نفس الحاجة: <b>الزر 75×21 بكسل</b>، صغير على الإصبع.</li>
-        <li>المحاولة الخامسة كتبت ستايل ونجحت <b>12 من 12</b>، التوليد 34 ثانية والفحص 4.5 ثانية.</li>
-        <li>بعد كده زوّدت فحص السقف فبقى الحكم <b>13 فحص</b>، وإعادة فحص الملف اللي كان ناجح فشلت: 0 ← 100 والمطلوب 124. وده اللي خلّى الموديل الأكبر يشتغل على السقف في التشغيل الأخير.</li>
-      </ul>
-      <details><summary>الكود كامل</summary><pre class="code">// بو لايكي — the training loop.
+      <details>
+        <summary>الخطوة ٢ — الحلقة (loop.mjs)</summary>
+        <p class="small">بتطلب من الموديل يكتب، الحكم يختبر، لو فشل ترجع له سبب الفشل وتلميح، وتاني لحد ما ينجح، وكل محاولة بتتسجل.</p>
+        <p class="small"><b>التشغيل الأخير</b> (Qwen2.5-Coder-1.5B محلي): 3 محاولات، نجح في التالتة. محاولة 1 و2 فشلوا في السقف: بعد 124 دوسة 0 ← 100 والمطلوب 124 (توليد 48.4 و59.3 ثانية، فحص 12.0). محاولة 3: <b>13 من 13</b> (توليد 57.1).</p>
+        <p class="small"><b>الحكم نفسه كان غلط</b> في أول حكم على المحاولة 3: كان بيدوس على إحداثيات ثابتة، والزر بيتحرك لما الرقم يوصل 3 أرقام. الحكم اتصلح (بيلاقي الزر من جديد قبل كل مجموعة دوسات) واتعاد الفحص: 13 من 13.</p>
+        <p class="small"><b>التشغيل الأول</b> (Qwen2.5-Coder-0.5B): 5 محاولات، 4 فشلوا على الزر 75×21 (صغير للإصبع)، والخامسة نجحت 12 من 12.</p>
+        <pre>// بو لايكي — the training loop.
 // model writes a candidate -&gt; the checker runs it in a real browser -&gt; the failure reason
 // goes back to the model -&gt; it tries again. Every attempt is logged, passing files are kept.
 //
@@ -491,223 +222,23 @@ const TASK = TASKS[TASK_ID];
 if (!TASK) { console.error(&#x27;unknown task &#x27; + TASK_ID); process.exit(2); }
 const MAX = Number(arg(&#x27;max-attempts&#x27;, TASK.maxAttempts));
 const RECORD = argv.includes(&#x27;--record&#x27;);
-const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);
-const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
-
-for (const d of [&#x27;candidates&#x27;, &#x27;kept&#x27;, &#x27;log&#x27;, &#x27;stage&#x27;, &#x27;rec/shots&#x27;]) fs.mkdirSync(path.join(ROOT, d), { recursive: true });
-const LOG_JSONL = path.join(ROOT, &#x27;log&#x27;, `attempts-${TAG}.jsonl`);
-fs.writeFileSync(LOG_JSONL, &#x27;&#x27;);
-
-const SYSTEM = &#x27;You are بو لايكي, a coding model inside a training environment. You write one complete HTML file. &#x27;
-  + &#x27;Answer with only the HTML file content: no explanation, no markdown fence, no comments about yourself.&#x27;;
-
-function extractHtml(text) {
-  let s = String(text || &#x27;&#x27;).trim();
-  const fence = s.match(/```(?:html)?\s*([\s\S]*?)```/i);
-  if (fence) s = fence[1].trim();
-  const i = s.search(/&lt;!doctype|&lt;html/i);
-  if (i &gt; 0) s = s.slice(i);
-  const j = s.toLowerCase().lastIndexOf(&#x27;&lt;/html&gt;&#x27;);
-  if (j &gt; 0) s = s.slice(0, j + 7);
-  return s.trim() + &#x27;\n&#x27;;
-}
-
-function buildPrompt(prev, attempt) {
-  let p = &#x27;TASK (level &#x27; + TASK.level + &#x27;): &#x27; + TASK.title + &#x27;\n&#x27; + TASK.spec + &#x27;\n\n&#x27;
-    + &#x27;ENVIRONMENT: your file is opened in a real browser. The button is clicked with real mouse events and the number is read back off the page. &#x27;
-    + &#x27;You pass only when every check passes. Nobody takes your word for it.\n&#x27;;
-  if (!prev) return p + &#x27;\nThis is your first attempt. Write the complete HTML file now.&#x27;;
-  const fails = prev.check.failed.map((f) =&gt; &#x27;- &#x27; + f.name + &#x27;: &#x27; + f.detail).join(&#x27;\n&#x27;);
-  const code = prev.code.length &gt; 2200 ? prev.code.slice(0, 2200) + &#x27;\n&lt;!-- truncated --&gt;&#x27; : prev.code;
-  p += &#x27;\nYOUR PREVIOUS ATTEMPT FAILED. The checker said: &#x27; + prev.check.reason + &#x27;\n&#x27;
-    + (fails ? &#x27;Failed checks:\n&#x27; + fails + &#x27;\n&#x27; : &#x27;&#x27;)
-    + &#x27;\nYour previous file was:\n&#x27; + code + &#x27;\n\n&#x27;
-    + (prev.repeated ? &#x27;You wrote the same file again. Write a DIFFERENT implementation this time.\n&#x27; : &#x27;&#x27;)
-    + &#x27;Write the complete corrected HTML file now. Fix exactly what failed and keep what already worked.&#x27;;
-  return p;
-}
-
-function runChecker(file, tag) {
-  const t0 = Date.now();
-  const r = spawnSync(&#x27;node&#x27;, [path.join(ROOT, &#x27;checker.mjs&#x27;), &#x27;--file&#x27;, file, &#x27;--task&#x27;, TASK_ID,
-    &#x27;--json&#x27;, &#x27;--shot-dir&#x27;, path.join(ROOT, &#x27;rec/shots&#x27;), &#x27;--tag&#x27;, tag], { cwd: ROOT, encoding: &#x27;utf8&#x27;, maxBuffer: 8 * 1024 * 1024 });
-  const seconds = (Date.now() - t0) / 1000;
-  try { return { ...JSON.parse(r.stdout), seconds }; }
-  catch { return { pass: false, reason: &#x27;checker itself failed: &#x27; + (r.stderr || &#x27;&#x27;).slice(0, 300), checks: [], failed: [{ name: &#x27;checker_error&#x27;, detail: (r.stderr || &#x27;&#x27;).slice(0, 300) }], seconds }; }
-}
-
-const esc = (s) =&gt; String(s).replace(/&amp;/g, &#x27;&amp;amp;&#x27;).replace(/&lt;/g, &#x27;&amp;lt;&#x27;).replace(/&gt;/g, &#x27;&amp;gt;&#x27;);
-
-function dashboard(entry, history) {
-  const shotPath = path.join(ROOT, &#x27;rec/shots&#x27;, entry.tag + &#x27;.png&#x27;);
-  let img = &#x27;&#x27;;
-  if (fs.existsSync(shotPath)) img = &#x27;data:image/png;base64,&#x27; + fs.readFileSync(shotPath).toString(&#x27;base64&#x27;);
-  const rows = history.map((h) =&gt; `&lt;tr class=&quot;${h.pass ? &#x27;ok&#x27; : &#x27;bad&#x27;}&quot;&gt;&lt;td&gt;${h.attempt}&lt;/td&gt;&lt;td&gt;${h.pass ? &#x27;نجح&#x27; : &#x27;فشل&#x27;}&lt;/td&gt;`
-    + `&lt;td&gt;${esc((h.check.failed[0] ? h.check.failed[0].name : (h.pass ? &#x27;all checks passed&#x27; : h.check.reason)).slice(0, 46))}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;);
-  const checks = (entry.check.checks || []).map((c) =&gt; `&lt;div class=&quot;chk ${c.ok ? &#x27;ok&#x27; : &#x27;bad&#x27;}&quot;&gt;&lt;b&gt;${c.ok ? &#x27;✓&#x27; : &#x27;✗&#x27;} ${esc(c.name)}&lt;/b&gt;&lt;span dir=&quot;ltr&quot;&gt;${esc(c.detail)}&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
-  return `&lt;!DOCTYPE html&gt;&lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;style&gt;
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b0f14;color:#e8edf3;font-family:&quot;Noto Sans Arabic&quot;,system-ui,sans-serif;padding:12px 12px 20px;min-height:100vh}
-.hd{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
-.hd h1{font-size:24px;letter-spacing:0}
-.hd span{font-size:11px;color:#7d8b9c}
-.sub{font-size:11px;color:#93a1b1;margin-bottom:10px;line-height:1.5}
-.verdict{display:flex;align-items:center;justify-content:space-between;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:${entry.pass ? &#x27;#0d2a1b&#x27; : &#x27;#2a1013&#x27;};border:1px solid ${entry.pass ? &#x27;#1f6f45&#x27; : &#x27;#7f1d24&#x27;}}
-.verdict b{font-size:22px;color:${entry.pass ? &#x27;#3ddc84&#x27; : &#x27;#ff5c6c&#x27;}}
-.verdict .n{font-size:13px;color:#c8d3e0}
-.grid{display:grid;grid-template-columns:132px 1fr;gap:10px;margin-bottom:10px}
-.shot{border:1px solid #1e2a37;border-radius:10px;overflow:hidden;background:#000}
-.shot img{width:100%;display:block}
-.panel{background:#0f151d;border:1px solid #1e2a37;border-radius:10px;padding:8px}
-.panel h2{font-size:11px;color:#7d8b9c;margin-bottom:6px;font-weight:600}
-.chk{font-size:9.5px;line-height:1.45;margin-bottom:4px;border-right:2px solid ${&#x27;#22303f&#x27;};padding-right:6px}
-.chk b{display:block;font-size:10px}
-.chk span{color:#8fa0b3;display:block}
-.chk.ok b{color:#3ddc84}.chk.bad b{color:#ff5c6c}.chk.bad{border-right-color:#7f1d24}
-table{width:100%;border-collapse:collapse;font-size:10px}
-th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #16202b}
-th{color:#7d8b9c;font-weight:600;font-size:9px}
-tr.ok td:nth-child(2){color:#3ddc84}tr.bad td:nth-child(2){color:#ff5c6c}
-td:nth-child(3){color:#8fa0b3;font-size:9px}
-.ft{margin-top:8px;font-size:9px;color:#5d6b7b;line-height:1.6}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;div class=&quot;hd&quot;&gt;&lt;h1&gt;بو لايكي&lt;/h1&gt;&lt;span&gt;بيئة تدريب&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;sub&quot;&gt;الموديل يكتب الملف ← الحكم يفتحه في متصفح حقيقي ويضغط الزر ← سبب الفشل يرجع للموديل ← يعيد&lt;/div&gt;
-&lt;div class=&quot;verdict&quot;&gt;&lt;b&gt;${entry.pass ? &#x27;نجح&#x27; : &#x27;فشل&#x27;}&lt;/b&gt;&lt;div class=&quot;n&quot;&gt;المحاولة ${entry.attempt} / ${MAX} · ${esc(TASK.title)}&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;grid&quot;&gt;
-  &lt;div class=&quot;shot&quot;&gt;${img ? `&lt;img src=&quot;${img}&quot;&gt;` : &#x27;&#x27;}&lt;/div&gt;
-  &lt;div class=&quot;panel&quot;&gt;&lt;h2&gt;الحكم (${entry.check.failed.length} فشل من ${entry.check.checks.length})&lt;/h2&gt;${checks}&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;panel&quot; style=&quot;margin-bottom:8px&quot;&gt;&lt;h2&gt;السجل&lt;/h2&gt;
-&lt;table&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;النتيجة&lt;/th&gt;&lt;th&gt;أول سبب&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;&lt;/div&gt;
-&lt;div class=&quot;ft&quot;&gt;الموديل: ${esc(MODEL_NAME)} · تشغيل محلي مجاني · محاولة ${entry.attempt}: ${entry.genSeconds.toFixed(1)}s توليد + ${entry.checkSeconds.toFixed(1)}s فحص&lt;/div&gt;
-&lt;/body&gt;&lt;/html&gt;`;
-}
-
-/* ---------------- run ---------------- */
-let recorder = null;
-if (RECORD) {
-  const { createRecorder } = await import(&#x27;./record.mjs&#x27;);
-  recorder = await createRecorder({ outDir: path.join(ROOT, &#x27;rec&#x27;) });
-  console.log(&#x27;recorder ready&#x27;);
-}
-
-const history = [];
-let prev = null, lastSha = null, passed = null;
-const t0 = Date.now();
-
-for (let attempt = 1; attempt &lt;= MAX; attempt++) {
-  const messages = [{ role: &#x27;system&#x27;, content: SYSTEM }, { role: &#x27;user&#x27;, content: buildPrompt(prev, attempt) }];
-  const gt = Date.now();
-  let res;
-  try { res = await askModel({ messages, maxTokens: 900, temperature: attempt === 1 ? 0.3 : 0.55, seed: attempt * 7 }); }
-  catch (e) { console.error(&#x27;model error on attempt &#x27; + attempt + &#x27;: &#x27; + e.message); break; }
-  const genSeconds = (Date.now() - gt) / 1000;
-
-  const code = extractHtml(res.text);
-  const tag = &#x27;attempt-&#x27; + String(attempt).padStart(2, &#x27;0&#x27;);
-  const rel = &#x27;candidates/&#x27; + tag + &#x27;.html&#x27;;
-  fs.writeFileSync(path.join(ROOT, rel), code);
-  const sha = crypto.createHash(&#x27;sha1&#x27;).update(code).digest(&#x27;hex&#x27;);
-  const repeated = lastSha === sha;
-  lastSha = sha;
-
-  const check = runChecker(rel, tag);
-  const entry = {
-    attempt, ts: new Date().toISOString(), file: rel, sha, bytes: code.length, lines: code.split(&#x27;\n&#x27;).length,
-    pass: !!check.pass, reason: check.reason, failed: check.failed || [], checks: check.checks || [],
-    checksTotal: (check.checks || []).length, checksFailed: (check.failed || []).length,
-    backend: BACKEND, model: MODEL_NAME, repeated,
-    promptTokens: res.usage ? res.usage.prompt_tokens : null,
-    completionTokens: res.usage ? res.usage.completion_tokens : null,
-    genSeconds, checkSeconds: check.seconds, tag,
-  };
-  fs.appendFileSync(LOG_JSONL, JSON.stringify(entry) + &#x27;\n&#x27;);
-  history.push(entry);
-
-  console.log(`[${tag}] ${entry.pass ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;}  gen ${genSeconds.toFixed(1)}s  check ${check.seconds.toFixed(1)}s  ${entry.checksFailed}/${entry.checksTotal} failed  ${entry.pass ? &#x27;&#x27; : &#x27;-&gt; &#x27; + entry.failed.map((f) =&gt; f.name).join(&#x27;, &#x27;)}`);
-
-  fs.writeFileSync(path.join(ROOT, &#x27;stage/dashboard.html&#x27;), dashboard(entry, history));
-  if (recorder) {
-    await recorder.navigate(pathToFileURL(path.join(ROOT, &#x27;stage/dashboard.html&#x27;)).href);
-    await sleep(2600);
-  }
-
-  if (entry.pass) {
-    passed = entry;
-    fs.copyFileSync(path.join(ROOT, rel), path.join(ROOT, &#x27;kept&#x27;, TASK_ID + &#x27;.html&#x27;));
-    break;
-  }
-  prev = { code, check, repeated };
-}
-
-/* ---------------- summary + readable log ---------------- */
-const total = history.length;
-const failCount = history.filter((h) =&gt; !h.pass).length;
-const reasons = {};
-for (const h of history) for (const f of h.failed) reasons[f.name] = (reasons[f.name] || 0) + 1;
-const summary = {
-  task: TASK_ID, tag: TAG, backend: BACKEND, model: MODEL_NAME, startedAt: new Date(t0).toISOString(),
-  attempts: total, failedAttempts: failCount, passed: !!passed, passedOnAttempt: passed ? passed.attempt : null,
-  totalSeconds: Math.round((Date.now() - t0) / 1000),
-  failureCounts: reasons,
-  finalFile: passed ? &#x27;kept/&#x27; + TASK_ID + &#x27;.html&#x27; : null,
-};
-fs.writeFileSync(path.join(ROOT, &#x27;log&#x27;, `summary-${TAG}.json`), JSON.stringify(summary, null, 2));
-
-let txt = &#x27;بو لايكي — سجل المحاولات\n&#x27;;
-txt += &#x27;المهمة: &#x27; + TASK.title + &#x27; (&#x27; + TASK_ID + &#x27;)\n&#x27;;
-txt += &#x27;الموديل: &#x27; + MODEL_NAME + &#x27;  |  backend: &#x27; + BACKEND + &#x27;\n&#x27;;
-txt += &#x27;المحاولات: &#x27; + total + &#x27;  |  فشل: &#x27; + failCount + &#x27;  |  نجح في المحاولة: &#x27; + (passed ? passed.attempt : &#x27;-&#x27;) + &#x27;\n&#x27;;
-txt += &#x27;الزمن الكلي: &#x27; + summary.totalSeconds + &#x27; ثانية\n&#x27;;
-txt += &#x27;=&#x27;.repeat(72) + &#x27;\n\n&#x27;;
-for (const h of history) {
-  txt += `محاولة ${h.attempt}  —  ${h.pass ? &#x27;نجح&#x27; : &#x27;فشل&#x27;}   (${h.file}, ${h.lines} سطر, توليد ${h.genSeconds.toFixed(1)}s, فحص ${h.checkSeconds.toFixed(1)}s)\n`;
-  txt += &#x27;  الحكم: &#x27; + h.reason + &#x27;\n&#x27;;
-  for (const c of h.checks) txt += `    ${c.ok ? &#x27;✓&#x27; : &#x27;✗&#x27;} ${c.name}: ${c.detail}\n`;
-  txt += &#x27;\n&#x27;;
-}
-txt += &#x27;=&#x27;.repeat(72) + &#x27;\nأسباب الفشل المتكررة:\n&#x27;;
-for (const [k, v] of Object.entries(reasons).sort((a, b) =&gt; b[1] - a[1])) txt += `  ${k}: ${v} مرة\n`;
-fs.writeFileSync(path.join(ROOT, &#x27;log&#x27;, `attempts-${TAG}.txt`), txt);
-
-if (recorder &amp;&amp; passed) {
-  const finalUrl = pathToFileURL(path.join(ROOT, &#x27;kept&#x27;, TASK_ID + &#x27;.html&#x27;)).href;
-  await recorder.navigate(finalUrl);
-  await sleep(900);
-  const box = await recorder.eval(`(() =&gt; { const b = document.querySelector(&#x27;button,[role=button]&#x27;); const r = b.getBoundingClientRect(); return JSON.stringify({x:r.x+r.width/2, y:r.y+r.height/2}); })()`);
-  const { x, y } = JSON.parse(box);
-  for (let i = 0; i &lt; 4; i++) { await recorder.click(x, y); await sleep(700); }
-  await sleep(700);
-  const v = await recorder.stop(path.join(ROOT, &#x27;rec&#x27;, &#x27;bo-likey-loop.mp4&#x27;));
-  console.log(&#x27;video: &#x27; + v.mp4 + &#x27; (&#x27; + v.frames + &#x27; frames)&#x27;);
-} else if (recorder) {
-  await recorder.stop(path.join(ROOT, &#x27;rec&#x27;, &#x27;bo-likey-loop-partial.mp4&#x27;));
-}
-
-console.log(JSON.stringify(summary, null, 2));
-</pre></details>
+const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
+      </details>
     </div>
-
     <div class="card">
-      <h2>الخطوة ٣ — الصفحة دي</h2>
-      <p>نفس الحكم، بس جوه تليفونك. الكود بيتحط في إطار مقفول، الحكم بيدوس على الزر ويقرا الرقم، وبعدين يقول النتيجة بالعربي.</p>
-      <h3>اتأكدت إنه نفس الحكم</h3>
-      <ul class="facts">
-        <li>جربت الحكم هنا والحكم الأصلي على نفس 5 صفحات: <b>نفس النتيجة بالظبط</b>.</li>
-        <li>سليمة: 13/13 هنا و13/13 هناك. السقف: فشل هنا وفشل هناك. العداد اللوحده: فشل في الاتنين. كود الموديل: 13/13 في الاتنين.</li>
-      </ul>
-      <p class="dim small" id="updated"></p>
+      <details>
+        <summary>الخطوة ٣ — الصفحة دي</summary>
+        <p class="small">نفس الحكم جوه تليفونك، في إطار مقفول. اتجرب قصاد الحكم الأصلي على 5 صفحات وطلع نفس النتيجة بالحرف.</p>
+        <p class="small dim" id="updated"></p>
+      </details>
     </div>
   </section>
 </main>
 
 <nav>
-  <button data-view="train" class="on"><span class="ico">▶</span>درّب الموديل</button>
-  <button data-view="mine"><span class="ico">✎</span>اكتب إنت</button>
-  <button data-view="feed"><span class="ico">≡</span>الشغل</button>
+  <button type="button" data-view="train" class="on">درّب الموديل</button>
+  <button type="button" data-view="mine">اكتب إنت</button>
+  <button type="button" data-view="feed">الشغل</button>
 </nav>
 
 <script>window.__BO_JUDGE_SRC = "/* \u0628\u0648 \u0644\u0627\u064a\u0643\u064a \u2014 \u0627\u0644\u062d\u0643\u0645. \u0646\u0641\u0633 \u0627\u0644\u064013 \u0641\u062d\u0635 \u0628\u062a\u0627\u0639\u0629 checker.mjs\u060c \u0628\u0633 \u062c\u0648\u0647 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644.\n   \u0628\u064a\u062d\u0645\u0651\u0644 \u0643\u0648\u062f \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0641\u064a \u0625\u0637\u0627\u0631 \u0645\u0642\u0641\u0648\u0644\u060c \u0628\u064a\u062f\u0648\u0633 \u062f\u0648\u0633 \u062d\u0642\u064a\u0642\u064a \u0628\u0627\u0644\u0645\u0627\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u060c\n   \u0648\u0628\u064a\u0642\u0631\u0627 \u0627\u0644\u0631\u0642\u0645 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u0646\u062c\u062d \u0644\u0623\u0646 \u062d\u062f \u0642\u0627\u0644 \u0625\u0646\u0647\u0627 \u0646\u0627\u062c\u062d\u0629. */\n(function () {\n  'use strict';\n  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };\n\n  function probe(doc, win) {\n    var vis = function (el) {\n      var r = el.getBoundingClientRect(), cs = win.getComputedStyle(el);\n      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity || '1') > 0.05;\n    };\n    var box = function (el) { var r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };\n    var btns = [].filter.call(doc.querySelectorAll('button,[role=button],input[type=button],input[type=submit]'), vis);\n    var buttons = btns.map(function (b) {\n      return { tag: b.tagName, label: (b.innerText || b.value || '').trim().slice(0, 40), disabled: !!b.disabled, rect: box(b), fs: parseFloat(win.getComputedStyle(b).fontSize) || 0 };\n    });\n    var numbers = [], all = doc.querySelectorAll('body *');\n    for (var i = 0; i < all.length; i++) {\n      var el = all[i];\n      if (el.closest('button,[role=button],input,textarea,select')) continue;\n      if (!vis(el)) continue;\n      var t = (el.textContent || '').trim(), mode = null, val = null;\n      if (/^-?\\d+$/.test(t)) { mode = 'alone'; val = parseInt(t, 10); }\n      else if (t.length <= 30 && /(-?\\d+)$/.test(t) && !/\\d.*\\d/.test(t.replace(/^[^\\d-]*/, ''))) { mode = 'labelled'; val = parseInt(t.match(/(-?\\d+)$/)[1], 10); }\n      if (mode === null) continue;\n      var kids = el.children, skip = false;\n      for (var k = 0; k < kids.length; k++) { if (/^-?\\d+$/.test((kids[k].textContent || '').trim())) { skip = true; break; } }\n      if (skip) continue;\n      numbers.push({ tag: el.tagName, value: val, mode: mode, rect: box(el), fs: parseFloat(win.getComputedStyle(el).fontSize) || 0 });\n    }\n    var bodyText = doc.body ? (doc.body.innerText || '').trim() : '';\n    var big = false, all2 = doc.querySelectorAll('body *');\n    for (var j = 0; j < all2.length; j++) { var r2 = all2[j].getBoundingClientRect(); if (vis(all2[j]) && r2.width * r2.height > 400) { big = true; break; } }\n    return { bodyLen: bodyText.length, bodyText: bodyText.slice(0, 120), big: big, buttons: buttons, numbers: numbers };\n  }\n\n  function pick(p) {\n    return p.numbers.slice().sort(function (a, b) { return (b.fs - a.fs) || (b.rect.w * b.rect.h - a.rect.w * a.rect.h); })[0];\n  }\n\n  function clickAt(doc, win, x, y) {\n    var el = doc.elementFromPoint(x, y) || doc.body;\n    var base = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: win, button: 0, buttons: 1, detail: 1 };\n    var seq = [];\n    if (win.PointerEvent) {\n      seq.push([win.PointerEvent, 'pointerover', { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true }]);\n      seq.push([win.PointerEvent, 'pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }]);\n    }\n    seq.push([win.MouseEvent, 'mousedown', base]);\n    if (win.PointerEvent) seq.push([win.PointerEvent, 'pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 0 }]);\n    seq.push([win.MouseEvent, 'mouseup', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: win, button: 0, buttons: 0, detail: 1 }]);\n    seq.push([win.MouseEvent, 'click', base]);\n    for (var i = 0; i < seq.length; i++) { try { el.dispatchEvent(new seq[i][0](seq[i][1], seq[i][2])); } catch (e) {} }\n  }\n\n  async function runChecks(doc, win, W, H) {\n    var checks = [];\n    function add(name, ar, ok, detail) { checks.push({ name: name, ar: ar, ok: !!ok, detail: detail }); return ok; }\n    function finish() {\n      var failed = checks.filter(function (c) { return !c.ok; });\n      var pass = failed.length === 0;\n      var reason = pass ? ('\u0646\u062c\u062d \u0641\u064a ' + checks.length + ' \u0641\u062d\u0635 \u0645\u0646 ' + checks.length)\n        : ('\u0641\u0634\u0644 \u0641\u064a ' + failed.length + ' \u0645\u0646 ' + checks.length + ' \u0641\u062d\u0635\u061b \u0623\u0648\u0644 \u0648\u0627\u062d\u062f\u0629: ' + failed[0].ar + ' \u2014 ' + failed[0].detail);\n      return { pass: pass, checks: checks, reason: reason, failed: failed.map(function (f) { return f.name; }) };\n    }\n\n    add('page_loads', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0628\u062a\u0641\u062a\u062d', true, '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u062a\u0641\u062a\u062d\u062a (readyState: ' + (doc.readyState || '?') + ')');\n    var p;\n    try { p = probe(doc, win); } catch (e) { p = { bodyLen: 0, big: false, buttons: [], numbers: [] }; }\n    add('page_renders', '\u0641\u064a \u062d\u0627\u062c\u0629 \u0638\u0627\u0647\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629', p.bodyLen > 0 && p.big,\n      p.bodyLen > 0 ? ('\u0641\u064a\u0647 \u0646\u0635 \u0638\u0627\u0647\u0631 (' + p.bodyLen + ' \u062d\u0631\u0641): ' + p.bodyText.slice(0, 40)) : '\u0627\u0644\u0634\u0627\u0634\u0629 \u0641\u0627\u0636\u064a\u0629\u060c \u0645\u0641\u064a\u0634 \u0623\u064a \u0646\u0635 \u0638\u0627\u0647\u0631');\n\n    var errs = [];\n    try { errs = win.__boErrs || []; } catch (e) {}\n    add('no_load_errors', '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u062c\u0627\u0641\u0627\u0633\u0643\u0631\u064a\u0628\u062a', errs.length === 0, errs.length ? ('\u063a\u0644\u0637 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629: ' + String(errs[0]).slice(0, 120)) : '\u0645\u0641\u064a\u0634 \u063a\u0644\u0637');\n\n    var btnOk = add('button_present', '\u0641\u064a\u0647 \u0632\u0631', p.buttons.length >= 1,\n      p.buttons.length ? ('\u0644\u0642\u064a\u062a ' + p.buttons.length + ' \u0632\u0631: ' + p.buttons.map(function (b) { return '\"' + b.label + '\"'; }).join(', ')) : '\u0645\u0641\u064a\u0634 \u0623\u064a \u0632\u0631 \u0638\u0627\u0647\u0631 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062d\u0629');\n    if (!btnOk) return finish();\n\n    var btn = p.buttons.slice().sort(function (a, b) { return (b.rect.w * b.rect.h) - (a.rect.w * a.rect.h); })[0];\n    var inView = btn.rect.x >= 0 && btn.rect.y >= 0 && btn.rect.x + btn.rect.w <= W + 1 && btn.rect.y + btn.rect.h <= H + 1;\n    add('button_phone_sized', '\u0627\u0644\u0632\u0631 \u0643\u0628\u064a\u0631 \u0648\u0645\u0638\u0628\u0648\u0637 \u0644\u0644\u0625\u0635\u0628\u0639', btn.rect.w >= 44 && btn.rect.h >= 44 && inView,\n      '\u0627\u0644\u0632\u0631 ' + Math.round(btn.rect.w) + '\u00d7' + Math.round(btn.rect.h) + ' \u0628\u0643\u0633\u0644 \u0641\u064a \u0645\u0643\u0627\u0646\u0647 (' + Math.round(btn.rect.x) + ',' + Math.round(btn.rect.y) + ') \u0641\u064a \u0634\u0627\u0634\u0629 ' + W + '\u00d7' + H + '\u061b \u0627\u0644\u0645\u0637\u0644\u0648\u0628 44\u00d744 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0648\u062c\u0648\u0627\u0647 \u0627\u0644\u0634\u0627\u0634\u0629' + (inView ? '' : ' \u2014 \u0627\u0644\u0632\u0631 \u062e\u0627\u0631\u062c \u0627\u0644\u0634\u0627\u0634\u0629'));\n    add('button_enabled', '\u0627\u0644\u0632\u0631 \u0634\u063a\u0627\u0644 \u0645\u0634 \u0645\u0642\u0641\u0648\u0644', !btn.disabled, btn.disabled ? '\u0627\u0644\u0632\u0631 \u0645\u0642\u0641\u0648\u0644 (disabled)' : '\u0627\u0644\u0632\u0631 \u0634\u063a\u0627\u0644');\n\n    var num = pick(p);\n    var numOk = add('number_shown', '\u0641\u064a\u0647 \u0631\u0642\u0645 \u0638\u0627\u0647\u0631', !!num,\n      num ? ('\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0638\u0627\u0647\u0631: ' + num.value + ' \u0628\u062e\u0637 ' + Math.round(num.fs) + ' \u0628\u0643\u0633\u0644') : '\u0645\u0641\u064a\u0634 \u0631\u0642\u0645 \u0638\u0627\u0647\u0631 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062d\u0629\u060c \u0627\u0644\u0639\u062f\u0627\u062f \u0645\u0644\u0648\u0634 \u062d\u0627\u062c\u0629 \u064a\u0639\u0631\u0636\u0647\u0627');\n    if (!numOk) return finish();\n\n    try { win.__boMarker = 1; } catch (e) {}\n    var idleA = pick(probe(doc, win));\n    await sleep(1200);\n    var idleB = pick(probe(doc, win));\n    add('number_idle_stable', '\u0627\u0644\u0631\u0642\u0645 \u0645\u0634 \u0628\u064a\u062a\u062d\u0631\u0643 \u0644\u0648\u062d\u062f\u0647', idleA && idleB && idleA.value === idleB.value,\n      (idleA && idleB) ? (idleA.value === idleB.value ? ('\u0641\u0636\u0644 ' + idleA.value + ' \u062b\u0627\u0646\u064a\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 \u063a\u064a\u0631 \u062f\u0648\u0633') : ('\u0627\u0644\u0631\u0642\u0645 \u0627\u062a\u063a\u064a\u0631 \u0644\u0648\u062d\u062f\u0647 \u0645\u0646 ' + idleA.value + ' \u0644\u0640 ' + idleB.value + ' \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u062f\u0648\u0633\u0629')) : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0648\u0647\u0648 \u0633\u0627\u0643\u062a');\n\n    var cx = btn.rect.x + btn.rect.w / 2, cy = btn.rect.y + btn.rect.h / 2;\n    var start = idleB ? idleB.value : num.value;\n    clickAt(doc, win, cx, cy);\n    await sleep(120);\n    var after1 = pick(probe(doc, win));\n    add('click_adds_one', '\u0627\u0644\u062f\u0648\u0633\u0629 \u0628\u062a\u0632\u0648\u0651\u062f \u0648\u0627\u062d\u062f', after1 && after1.value === start + 1,\n      after1 ? ('\u0628\u0639\u062f \u062f\u0648\u0633\u0629 \u0648\u0627\u062d\u062f\u0629: ' + start + ' \u2190 ' + after1.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 1) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633\u0629');\n\n    for (var i = 0; i < 3; i++) { clickAt(doc, win, cx, cy); await sleep(90); }\n    var after4 = pick(probe(doc, win));\n    add('click_adds_one_repeatedly', '\u0643\u0644 \u062f\u0648\u0633\u0629 \u0628\u062a\u0632\u0648\u0651\u062f \u0648\u0627\u062d\u062f', after4 && after4.value === start + 4,\n      after4 ? ('\u0628\u0639\u062f 4 \u062f\u0648\u0633\u0627\u062a: ' + start + ' \u2190 ' + after4.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 4) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633\u0627\u062a');\n\n    for (var m = 0; m < 120; m++) { clickAt(doc, win, cx, cy); await sleep(6); }\n    var afterMany = pick(probe(doc, win));\n    add('counter_has_no_cap', '\u0645\u0641\u064a\u0634 \u0633\u0642\u0641 \u0644\u0644\u0631\u0642\u0645', afterMany && afterMany.value === start + 124,\n      afterMany ? ('\u0628\u0639\u062f 124 \u062f\u0648\u0633\u0629: ' + start + ' \u2190 ' + afterMany.value + ' (\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ' + (start + 124) + ')') : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649 \u0628\u0639\u062f \u062f\u0648\u0633\u0627\u062a \u0643\u062a\u064a\u0631');\n\n    await sleep(700);\n    var afterStop = pick(probe(doc, win));\n    add('number_stable_after_clicks', '\u0627\u0644\u0631\u0642\u0645 \u0628\u064a\u062b\u0628\u062a \u0628\u0639\u062f \u0627\u0644\u062f\u0648\u0633', afterMany && afterStop && afterMany.value === afterStop.value,\n      (afterMany && afterStop) ? (afterMany.value === afterStop.value ? ('\u062b\u0628\u062a \u0639\u0644\u0649 ' + afterStop.value + ' \u0628\u0639\u062f \u0645\u0627 \u0628\u0637\u0651\u0644\u0646\u0627 \u062f\u0648\u0633') : ('\u0641\u0636\u0644 \u0628\u064a\u062a\u062d\u0631\u0643 \u0628\u0639\u062f \u0645\u0627 \u0628\u0637\u0651\u0644\u0646\u0627 \u062f\u0648\u0633: ' + afterMany.value + ' \u2190 ' + afterStop.value)) : '\u0627\u0644\u0631\u0642\u0645 \u0627\u062e\u062a\u0641\u0649');\n\n    var mk = null;\n    try { mk = win.__boMarker; } catch (e) {}\n    add('page_not_reloaded', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0628\u0639\u062a\u0634 \u0646\u0641\u0633\u0647\u0627', mk === 1, mk === 1 ? '\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0627 \u0639\u0645\u0644\u062a\u0634 \u0631\u064a\u0644\u0648\u062f \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635' : '\u0627\u0644\u0635\u0641\u062d\u0629 \u0639\u0645\u0644\u062a \u0631\u064a\u0644\u0648\u062f \u0623\u0648 \u0645\u0634\u064a\u062a \u0645\u0646 \u0645\u0643\u0627\u0646\u0647\u0627 \u0648\u0647\u064a \u0628\u062a\u062a\u0641\u062d\u0635');\n\n    return finish();\n  }\n\n  async function runSelf(id) {\n    await sleep(550);\n    var out;\n    try { out = await runChecks(document, window, window.innerWidth, window.innerHeight); }\n    catch (e) {\n      out = { pass: false, checks: [{ name: 'judge_crash', ar: '\u0627\u0644\u062d\u0643\u0645 \u0646\u0641\u0633\u0647 \u0648\u0642\u0639', ok: false, detail: String((e && e.message) || e) }],\n        reason: '\u0627\u0644\u062d\u0643\u0645 \u0648\u0642\u0639: ' + String((e && e.message) || e), failed: ['judge_crash'] };\n    }\n    try { parent.postMessage({ type: 'bo-judge', id: id, result: out }, '*'); } catch (e) {}\n  }\n\n  window.BoJudge = { runChecks: runChecks, runSelf: runSelf };\n})();\n";
@@ -787,57 +318,53 @@ console.log(JSON.stringify(summary, null, 2));
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var ENGINE_URL = 'https://text.pollinations.ai/openai';
+  var ENGINE = 'https://text.pollinations.ai/openai';
+  var COOL = 45000;
   var RULES = [
     'Write ONE self-contained HTML file: no external files, no libraries, no CDN.',
-    'Show a number, starting at 0, big and readable.',
-    'Show a button with a short Arabic label.',
-    'Each real press of the button adds exactly 1 to the number.',
-    'No upper limit: the counter must keep going past 100.',
+    'Show a number, starting at 0, big and readable, in its own element.',
+    'Show one button with a short Arabic label.',
+    'Each real press of the button adds exactly 1.',
+    'No upper limit: keep counting past 100.',
     'Nothing changes without a press: no timers, no auto-increment.',
-    'The button must be at least 44x44 CSS pixels and fully visible on a 412x915 screen with no scrolling.',
+    'The button is at least 44x44 CSS pixels and fully visible on a 412x915 screen.',
     'Include <meta name="viewport" content="width=device-width, initial-scale=1">.',
-    'The page is Arabic and right to left.',
+    'Arabic, right to left.',
     'Reply with the HTML file only: no explanation, no markdown fences.'
   ];
   var HINTS = {
-    page_renders: 'The page shows nothing. Write real visible content in the body.',
-    no_load_errors: 'Your JavaScript throws an error. Check every getElementById id matches an element that exists.',
-    button_present: 'There is no <button> element. Add one.',
-    button_phone_sized: 'The button is too small or off screen. Give it padding like 18px 40px and font-size 22px so it is at least 44x44, and center it.',
-    button_enabled: 'Do not disable the button.',
-    number_shown: 'The number is not visible. Put it in its own element with text 0 at the start (not an empty box).',
-    number_idle_stable: 'The number changes without a press. Remove setInterval and any auto increment.',
-    click_adds_one: 'One click must add exactly 1. Read the current value, add 1, write it back.',
-    click_adds_one_repeatedly: 'Every click must add 1, not just the first one.',
-    counter_has_no_cap: 'Remove any upper limit. Do not write if (n < 100) or Math.min(...). The handler always does n = n + 1.',
+    page_renders: 'The page shows nothing. Write visible content in the body.',
+    no_load_errors: 'Your JavaScript throws. Check every id you look up exists.',
+    button_present: 'Add a real <button> element.',
+    button_phone_sized: 'Give the button padding like 18px 40px and font-size 22px, and center it.',
+    number_shown: 'Put the number in its own element with text 0 at the start.',
+    number_idle_stable: 'Remove setInterval and any automatic counting.',
+    click_adds_one: 'One click adds exactly 1.',
+    click_adds_one_repeatedly: 'Every click adds 1, not just the first.',
+    counter_has_no_cap: 'Remove any upper limit. Never write if (n < 100) or Math.min. Always n = n + 1.',
     number_stable_after_clicks: 'The number must stop changing when clicking stops.',
     page_not_reloaded: 'Do not reload or navigate the page.'
   };
-  var CHECK_TITLES = [
-    'الصفحة بتفتح', 'في حاجة ظاهرة على الشاشة', 'مفيش غلط في الجافاسكريبت', 'فيه زر', 'الزر كبير ومظبوط للإصبع',
-    'الزر شغال مش مقفول', 'فيه رقم ظاهر', 'الرقم مش بيتحرك لوحده', 'الدوسة بتزوّد واحد', 'كل دوسة بتزوّد واحد',
-    'مفيش سقف للرقم', 'الرقم بيثبت بعد الدوس', 'الصفحة مبعتش نفسها'
-  ];
+  var CHECK_TITLES = ['الصفحة بتفتح', 'في حاجة ظاهرة', 'مفيش غلط في الجافاسكريبت', 'فيه زر', 'الزر كبير ومظبوط للإصبع', 'الزر شغال', 'فيه رقم ظاهر', 'الرقم مش بيتحرك لوحده', 'الدوسة بتزوّد واحد', 'كل دوسة بتزوّد واحد', 'مفيش سقف للرقم', 'الرقم بيثبت بعد الدوس', 'الصفحة مبعتش نفسها'];
 
-  var COOLDOWN_MS = 45000;
-  var S = { attempts: [], busy: false, lastCallAt: 0 };
+  var S = { attempts: [], busy: false, last: 0, cdTimer: null };
 
-  function load() {
-    try { var a = JSON.parse(localStorage.getItem('bo_attempts') || '[]'); if (Array.isArray(a)) S.attempts = a.filter(function (x) { return x && x.code && x.result; }); } catch (e) {}
-    try { var m = localStorage.getItem('bo_mycode'); if (m) $('#mycode').value = m; } catch (e) {}
-    try { var lc = Number(localStorage.getItem('bo_last_call') || 0); if (lc) S.lastCallAt = lc; } catch (e) {}
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function theme() {
+    var t = read('bo_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    $('#theme').textContent = t === 'light' ? '◑' : '◐';
   }
-  function save() { try { localStorage.setItem('bo_attempts', JSON.stringify(S.attempts.slice(0, 8))); } catch (e) {} }
 
-  function setBusy(b) {
-    S.busy = b;
-    $('#btnRun').disabled = b;
-    $('#btnFix').disabled = b;
+  function status(sel, txt, bad) {
+    var e = $(sel);
+    e.textContent = txt || '';
+    e.className = 'status' + (bad ? ' err' : '');
   }
-  function status(sel, txt, cls) { var e = $(sel); e.textContent = txt || ''; e.className = 'status' + (cls ? ' ' + cls : ''); }
 
-  function stripFences(t) {
+  function strip(t) {
     t = String(t || '').trim();
     var m = t.match(/```(?:html)?\s*([\s\S]*?)```/);
     if (m) t = m[1].trim();
@@ -850,7 +377,7 @@ console.log(JSON.stringify(summary, null, 2));
     return c ? c.detail : '';
   }
 
-  function messagesFor(prev, correction) {
+  function messages(prev, correction) {
     var sys = 'You write one self-contained HTML file. Reply with the raw HTML file only, no markdown fences, no explanation.';
     var base = 'Write this page:\n- ' + RULES.join('\n- ');
     var extra = ($('#extra').value || '').trim();
@@ -862,239 +389,208 @@ console.log(JSON.stringify(summary, null, 2));
         return '- ' + n + ': ' + detailOf(prev.result, n) + (HINTS[n] ? '\n  FIX: ' + HINTS[n] : '');
       }).join('\n');
       msg = base + '\n\nYour previous file was:\n' + prev.code +
-        '\n\nThe judge ran it in a real browser and these checks FAILED:\n' + failed +
+        '\n\nThe judge ran it in a real browser. These checks FAILED:\n' + failed +
         (correction ? '\n\nThe person training you says, in his own words (Arabic): ' + correction : '') +
-        '\n\nFix exactly what failed and keep what already works. Reply with the full corrected HTML file only.';
+        '\n\nFix exactly what failed, keep what works. Reply with the full corrected HTML file only.';
     }
     return [{ role: 'system', content: sys }, { role: 'user', content: msg }];
   }
 
-  function cooldownLeft() { return Math.max(0, COOLDOWN_MS - (Date.now() - S.lastCallAt)); }
-  function startCooldown() {
-    S.lastCallAt = Date.now();
-    try { localStorage.setItem('bo_last_call', String(S.lastCallAt)); } catch (e) {}
-    tickCooldown();
-  }
-  var cdTimer = null;
-  function tickCooldown() {
-    if (cdTimer) clearInterval(cdTimer);
-    function paint() {
-      var left = Math.ceil(cooldownLeft() / 1000);
-      var el = $('#cooldown');
-      if (!el) return;
-      if (left > 0) {
-        el.textContent = 'الخدمة المجانية بتسمح برد واحد كل 45 ثانية. جاهز بعد ' + left + ' ثانية.';
-        el.hidden = false;
-        $('#btnRun').disabled = true; $('#btnFix').disabled = true;
-      } else {
-        el.textContent = 'جاهز.';
-        el.hidden = true;
-        $('#btnRun').disabled = S.busy; $('#btnFix').disabled = S.busy;
-        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
-      }
+  function left() { return Math.max(0, COOL - (Date.now() - S.last)); }
+
+  function paintCd() {
+    var n = $('#cd');
+    if (left() > 0) {
+      n.textContent = 'الخدمة المجانية: رد واحد كل 45 ثانية. فاضل ' + Math.ceil(left() / 1000) + ' ثانية.';
+      $('#btnRun').disabled = true;
+      $('#btnFix').disabled = true;
+    } else {
+      n.textContent = '';
+      $('#btnRun').disabled = S.busy;
+      $('#btnFix').disabled = S.busy;
+      if (S.cdTimer) { clearInterval(S.cdTimer); S.cdTimer = null; }
     }
-    paint();
-    if (cooldownLeft() > 0) cdTimer = setInterval(paint, 500);
   }
 
-  async function callModel(messages) {
+  function startCd() {
+    S.last = Date.now();
+    store('bo_last', String(S.last));
+    paintCd();
+    if (!S.cdTimer && left() > 0) S.cdTimer = setInterval(paintCd, 1000);
+  }
+
+  async function ask(msgs) {
     var ctl = new AbortController();
     var to = setTimeout(function () { ctl.abort(); }, 70000);
     try {
-      var r = await fetch(ENGINE_URL, {
+      var r = await fetch(ENGINE, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'openai', messages: messages, temperature: 0.35 }),
+        body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.35 }),
         signal: ctl.signal
       });
       if (!r.ok) {
-        var e = new Error(r.status === 402 ? 'الخدمة المجانية قالت: رد واحد كل 45 ثانية' : ('الخدمة ردت بـ ' + r.status));
-        e.status = r.status;
+        var e = new Error(r.status === 402 ? 'الخدمة المجانية قالت: رد واحد كل 45 ثانية' : ('رد بـ ' + r.status));
+        e.code = r.status;
         throw e;
       }
       var j = await r.json();
       var txt = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       if (!txt.trim()) throw new Error('رد فاضي');
-      startCooldown();
-      return stripFences(txt);
+      startCd();
+      return strip(txt);
     } finally { clearTimeout(to); }
   }
 
   function checksHtml(res) {
     return (res.checks || []).map(function (c) {
-      return '<li class="' + (c.ok ? 'ok' : 'bad') + '"><span class="mark">' + (c.ok ? '✓' : '✕') + '</span>' +
-        '<span><span class="name">' + esc(c.ar) + '</span><span class="det">' + esc(c.detail) + '</span></span></li>';
+      return '<li class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓ ' : '✕ ') + esc(c.ar) +
+        '<span class="det">' + esc(c.detail) + '</span></li>';
     }).join('');
   }
 
-  function download(code, name) {
-    try {
-      var b = new Blob([code], { type: 'text/html;charset=utf-8' });
-      var u = URL.createObjectURL(b);
-      var a = document.createElement('a');
-      a.href = u; a.download = name; document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1500);
-    } catch (e) { status('#status', 'التنزيل مش راضي يشتغل على المتصفح ده', 'err'); }
-  }
-
-  function showPreview(host, code) {
-    host.innerHTML = '';
+  function preview(host, code) {
+    host.textContent = '';
     var f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts');
-    f.setAttribute('title', 'معاينة');
-    f.style.cssText = 'width:100%;height:340px;border:0;display:block;background:#fff';
+    f.style.cssText = 'width:100%;height:320px;border:0;display:block;background:#fff';
     f.srcdoc = code;
     host.appendChild(f);
-    host.hidden = false;
   }
 
   function judgeHost() {
-    var h = document.getElementById('boJudgeHost');
+    var h = document.getElementById('boHost');
     if (!h) {
       h = document.createElement('div');
-      h.id = 'boJudgeHost';
-      h.setAttribute('aria-hidden', 'true');
-      h.style.cssText = 'position:absolute;left:-10000px;top:0;width:412px;height:915px;overflow:hidden';
+      h.id = 'boHost';
+      h.style.cssText = 'position:fixed;top:0;left:0;width:412px;height:915px;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1';
       document.body.appendChild(h);
     }
     return h;
   }
 
-  function renderVerdict(res, at) {
-    var okCount = (res.checks || []).filter(function (c) { return c.ok; }).length;
-    $('#verdictCard').hidden = false;
-    $('#verdictHead').innerHTML =
-      '<div class="verdict"><span class="dot ' + (res.pass ? 'ok' : 'bad') + '"></span>' + (res.pass ? 'نجح' : 'فشل') + '</div>' +
-      '<div class="reason">' + esc(res.reason) + '</div>' +
-      '<p class="badge">المحاولة ' + at.n + ' · الموديل كتب في ' + at.secs + ' ثانية · عدّى ' + okCount + ' من ' + (res.checks || []).length + ' فحص اتعملوا</p>';
-    $('#checks').innerHTML = checksHtml(res);
-    $('#fixCard').hidden = false;
-    var dl = $('#btnDownloadPass');
-    dl.hidden = !res.pass;
-    dl.onclick = function () { download(at.code, 'bolaiki-nejah.html'); };
+  function download(code, name) {
+    try {
+      var u = URL.createObjectURL(new Blob([code], { type: 'text/html;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1500);
+    } catch (e) {}
+  }
+
+  function showVerdict(res, at, headSel, checkSel, hostSel) {
+    var okN = (res.checks || []).filter(function (c) { return c.ok; }).length;
+    $(headSel).innerHTML = '<div class="verdict ' + (res.pass ? 'ok' : 'bad') + '"><span class="dot"></span>' + (res.pass ? 'نجح' : 'فشل') + '</div>' +
+      '<p class="small dim">' + esc(res.reason) + '</p>' +
+      (at ? '<p class="small dim">المحاولة ' + at.n + ' · كتب في ' + at.secs + ' ثانية · ' + okN + ' من ' + (res.checks || []).length + ' فحص</p>' : '');
+    $(checkSel).innerHTML = checksHtml(res);
   }
 
   function renderAttempts() {
     var n = S.attempts.length;
-    if (!n) { $('#attemptsCard').hidden = true; return; }
-    $('#attemptsCard').hidden = false;
-    var passCount = S.attempts.filter(function (a) { return a.result.pass; }).length;
-    $('#attemptsSummary').textContent = n + ' محاولة · ' + passCount + ' نجحت · ' + (n - passCount) + ' فشلت';
-    $('#attempts').innerHTML = S.attempts.map(function (a) {
-      var first = (a.result.failed && a.result.failed[0]) || '';
-      var ar = '';
-      if (first) { var c = (a.result.checks || []).filter(function (x) { return x.name === first; })[0]; ar = c ? c.ar : first; }
-      return '<div class="attempt">' +
-        '<div class="head"><span>محاولة ' + a.n + '</span><span class="tag ' + (a.result.pass ? 'ok' : 'bad') + '">' + (a.result.pass ? 'نجح' : 'فشل') + '</span></div>' +
-        '<div class="small dim">' + (a.result.pass ? 'عدّى كل الفحوص' : 'أول حاجة فشلت: ' + esc(ar)) + ' · ' + a.secs + ' ثانية</div>' +
-        (a.correction ? '<div class="small" style="margin-top:6px"><span class="tag you">كلامك</span> ' + esc(a.correction) + '</div>' : '') +
-        '<details><summary>الكود والفحوص</summary><pre class="code">' + esc(a.code) + '</pre><ul class="checks">' + checksHtml(a.result) + '</ul></details>' +
-        '</div>';
+    $('#attemptsCard').hidden = !n;
+    if (!n) return;
+    var pass = S.attempts.filter(function (a) { return a.result.pass; }).length;
+    $('#attemptsSummary').textContent = n + ' محاولة · ' + pass + ' نجحت · ' + (n - pass) + ' فشلت';
+    $('#attempts').innerHTML = S.attempts.slice(0, 3).map(function (a) {
+      var first = (a.result.failed || [])[0] || '';
+      var c = (a.result.checks || []).filter(function (x) { return x.name === first; })[0];
+      return '<div class="attempt"><div class="head"><span>محاولة ' + a.n + '</span><span class="tag ' + (a.result.pass ? 'ok' : 'bad') + '">' + (a.result.pass ? 'نجح' : 'فشل') + '</span></div>' +
+        '<p class="small dim" style="margin:6px 0">' + (a.result.pass ? 'عدّى كل الفحوص' : esc(c ? c.ar : first)) + ' · ' + a.secs + ' ثانية</p>' +
+        (a.correction ? '<p class="small" style="margin:6px 0">كلامك: ' + esc(a.correction) + '</p>' : '') +
+        '<details><summary>الكود</summary><pre>' + esc(a.code) + '</pre></details></div>';
     }).join('');
   }
 
-  async function runAttempt(correction) {
+  async function run(correction) {
     if (S.busy) return;
-    if (cooldownLeft() > 0) {
-      status('#status', 'استنى ' + Math.ceil(cooldownLeft() / 1000) + ' ثانية. الخدمة المجانية بتسمح برد واحد كل 45 ثانية.', 'err');
-      tickCooldown();
-      return;
-    }
-    setBusy(true);
-    document.body.setAttribute('data-busy', '1');
+    if (left() > 0) { status('#status', 'استنى ' + Math.ceil(left() / 1000) + ' ثانية.', true); return; }
+    S.busy = true; paintCd();
     var prev = S.attempts[0] || null;
     var t0 = Date.now();
-    status('#status', 'الموديل بيكتب…', 'busy');
-    var tick = setInterval(function () {
-      status('#status', 'الموديل بيكتب… ' + Math.round((Date.now() - t0) / 1000) + ' ثانية', 'busy');
-    }, 400);
+    status('#status', 'بيكتب…');
     var code;
-    try {
-      code = await callModel(messagesFor(prev, correction));
-    } catch (e) {
-      clearInterval(tick);
-      setBusy(false);
-      document.body.removeAttribute('data-busy');
-      if (e && e.status === 402) startCooldown();
-      status('#status', 'مش رضي يكتب: ' + ((e && e.message) || e) + ' — دوس تاني بعد ما العدّاد يخلص.', 'err');
-      tickCooldown();
+    try { code = await ask(messages(prev, correction)); }
+    catch (e) {
+      S.busy = false; paintCd();
+      if (e && e.code === 402) startCd();
+      status('#status', 'مش رضي يكتب: ' + ((e && e.message) || e) + ' — جرّب بعد شوية.', true);
       return;
     }
-    clearInterval(tick);
     var secs = Math.round((Date.now() - t0) / 100) / 10;
-    status('#status', 'الموديل خلّص في ' + secs + ' ثانية. الحكم بيشغّل الكود ويدوس على الزر…', 'busy');
+    status('#status', 'بنشغّل الحكم…');
     $('#verdictCard').hidden = false;
-    $('#verdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div><div class="reason">بنفتح الكود في متصفح وبنختبره.</div>';
+    $('#verdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div>';
     var res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915 });
-    showPreview($('#frameHost'), code);
-    var at = { n: S.attempts.length + 1, ts: Date.now(), code: code, result: res, correction: correction || '', secs: secs };
+    preview($('#frameHost'), code);
+    var at = { n: S.attempts.length + 1, code: code, result: res, correction: correction || '', secs: secs };
     S.attempts.unshift(at);
-    save();
-    setBusy(false);
-    document.body.removeAttribute('data-busy');
+    store('bo_att', JSON.stringify(S.attempts.slice(0, 3)));
+    S.busy = false; paintCd();
     status('#status', '');
-    renderVerdict(res, at);
+    showVerdict(res, at, '#verdictHead', '#checks', '#frameHost');
+    $('#fixCard').hidden = false;
+    $('#btnDownloadPass').hidden = !res.pass;
+    $('#btnDownloadPass').onclick = function () { download(at.code, 'bolaki.html'); };
     renderAttempts();
-    $('#verdictCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async function judgeMine() {
     var code = $('#mycode').value;
-    if (!code.trim()) { status('#myStatus', 'المحرر فاضي', 'err'); return; }
-    try { localStorage.setItem('bo_mycode', code); } catch (e) {}
-    status('#myStatus', 'بنشغّل الحكم…', 'busy');
+    store('bo_code', code);
+    status('#myStatus', 'بنشغّل الحكم…');
     $('#myVerdictCard').hidden = false;
     $('#myVerdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div>';
     var res = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915 });
-    showPreview($('#myFrameHost'), code);
-    var okCount = (res.checks || []).filter(function (c) { return c.ok; }).length;
-    $('#myVerdictHead').innerHTML =
-      '<div class="verdict"><span class="dot ' + (res.pass ? 'ok' : 'bad') + '"></span>' + (res.pass ? 'نجح' : 'فشل') + '</div>' +
-      '<div class="reason">' + esc(res.reason) + '</div>' +
-      '<p class="badge">عدّى ' + okCount + ' من ' + (res.checks || []).length + ' فحص اتعملوا</p>';
-    $('#myChecks').innerHTML = checksHtml(res);
+    preview($('#myFrameHost'), code);
+    showVerdict(res, null, '#myVerdictHead', '#myChecks', '#myFrameHost');
     status('#myStatus', '');
   }
 
-  function fillCorrection() {
-    var a = S.attempts[0];
-    if (!a) return;
-    var failed = (a.result.checks || []).filter(function (c) { return !c.ok; });
-    var txt = failed.map(function (c) { return '• ' + c.ar + ': ' + c.detail; }).join('\n');
-    $('#correction').value = txt;
-  }
-
-  function switchView(v) {
+  function view(v) {
     ['train', 'mine', 'feed'].forEach(function (k) { $('#view-' + k).hidden = (k !== v); });
-    document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
+    [].forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
     window.scrollTo(0, 0);
   }
 
   function init() {
+    theme();
+    $('#theme').onclick = function () {
+      var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      $('#theme').textContent = t === 'light' ? '◑' : '◐';
+      store('bo_theme', t);
+    };
+    [].forEach.call(document.querySelectorAll('nav button'), function (b) {
+      b.onclick = function () { view(b.getAttribute('data-view')); };
+    });
     $('#checkList').innerHTML = CHECK_TITLES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    document.querySelectorAll('nav button').forEach(function (b) {
-      b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
-    });
-    $('#btnRun').addEventListener('click', function () { runAttempt(''); });
-    $('#btnFix').addEventListener('click', function () { runAttempt($('#correction').value); });
-    $('#btnFill').addEventListener('click', fillCorrection);
-    $('#btnReset').addEventListener('click', function () {
-      S.attempts = []; save(); renderAttempts();
-      $('#verdictCard').hidden = true; $('#fixCard').hidden = true; $('#correction').value = '';
-    });
-    $('#btnJudge').addEventListener('click', judgeMine);
-    $('#btnDownloadMine').addEventListener('click', function () { download($('#mycode').value, 'kodi.html'); });
-    $('#btnLoadModel').addEventListener('click', function () {
-      if (!S.attempts[0]) { status('#myStatus', 'لسه مفيش كود من الموديل. روح لـ "درّب الموديل" وخليه يكتب الأول.', 'err'); return; }
+    $('#btnRun').onclick = function () { run(''); };
+    $('#btnFix').onclick = function () { run($('#correction').value); };
+    $('#btnFill').onclick = function () {
+      var a = S.attempts[0];
+      if (!a) return;
+      $('#correction').value = (a.result.checks || []).filter(function (c) { return !c.ok; })
+        .map(function (c) { return '• ' + c.ar + ': ' + c.detail; }).join('\n');
+    };
+    $('#btnJudge').onclick = judgeMine;
+    $('#btnDownloadMine').onclick = function () { download($('#mycode').value, 'kodi.html'); };
+    $('#btnLoadModel').onclick = function () {
+      if (!S.attempts[0]) { status('#myStatus', 'لسه مفيش كود من الموديل.', true); return; }
       $('#mycode').value = S.attempts[0].code;
-      status('#myStatus', 'جاهز. دوس "شغّل الحكم".', '');
-    });
-    $('#mycode').addEventListener('input', function () { try { localStorage.setItem('bo_mycode', $('#mycode').value); } catch (e) {} });
+      status('#myStatus', 'جاهز. دوس شغّل الحكم.');
+    };
+    try {
+      var a = JSON.parse(read('bo_att') || '[]');
+      if (Array.isArray(a)) S.attempts = a.filter(function (x) { return x && x.code && x.result; });
+      var c = read('bo_code'); if (c) $('#mycode').value = c;
+      var l = Number(read('bo_last') || 0); if (l) S.last = l;
+    } catch (e) {}
     var d = new Date();
-    $('#updated').textContent = 'آخر تحديث للصفحة: ' + d.toLocaleDateString('ar-EG') + ' — ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    load();
+    $('#updated').textContent = 'آخر تحديث: ' + d.toLocaleDateString('ar-EG');
     renderAttempts();
-    tickCooldown();
-    switchView('train');
+    paintCd();
+    if (left() > 0 && !S.cdTimer) S.cdTimer = setInterval(paintCd, 1000);
+    view('train');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
