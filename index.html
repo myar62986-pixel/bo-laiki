@@ -668,21 +668,30 @@ async function boBuildPage(askFn, onStep, ctx) {
     var S = PROMPTS[i];
     var t0 = Date.now();
     var got = '', err = null;
-    try {
-      if (onStep) onStep('بنكتب ' + S.label + ' (' + (i + 1) + ' من ' + PROMPTS.length + ')…');
+    var tryOnce = async function (attempt) {
       var askP = askFn([
         { role: 'system', content: 'You write one small HTML fragment for an Arabic right-to-left mobile page. Reply with raw HTML only: no markdown fences, no <html>, no <style>, no <script>, no explanation.' },
-        { role: 'user', content: S.ask + (ctx.task ? ('\n\nاللي بنعمله: ' + String(ctx.task).slice(0, 500) + '\nاكتب كلام حقيقي عن ده بالظبط، مش وصف للكلام المطلوب.') : '') + (ctx.correction ? ('\n\nملاحظة المستخدم: ' + ctx.correction) : '') }
+        { role: 'user', content: S.ask + (ctx.task ? ('\n\nاللي بنعمله: ' + String(ctx.task).slice(0, 500) + '\nاكتب كلام حقيقي عن ده بالظبط، مش وصف للكلام المطلوب.') : '') + (ctx.correction ? ('\n\nملاحظة المستخدم: ' + ctx.correction) : '') + (attempt > 1 ? '\n\nاكتب الجزء ده دلوقتي، كلام عربي حقيقي قصير، من غير أي شرح.' : '') }
       ]);
       var LIMIT = (ctx.fragmentTimeoutMs || 45000);
-      got = boStripFences(await Promise.race([
+      return await Promise.race([
         askP,
         new Promise(function (_, rej) { setTimeout(function () { var e = new Error('الجزء عدّى ' + Math.round(LIMIT / 1000) + ' ثانية من غير رد'); e.code = 'part_timeout'; rej(e); }, LIMIT); })
-      ]));
-    } catch (e) {
-      err = String((e && e.message) || e);
+      ]);
+    };
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      try {
+        if (onStep) onStep('بنكتب ' + S.label + ' (' + (i + 1) + ' من ' + PROMPTS.length + ')' + (attempt > 1 ? ' — محاولة تانية' : '') + '…');
+        got = boStripFences(await tryOnce(attempt));
+      } catch (e) {
+        err = String((e && e.message) || e);
+        got = '';
+      }
+      var good = !!got && (S.kind === 'labels' || S.kind === 'names' ? /[\u0600-\u06FF]/.test(got) : /</.test(got));
+      if (good) { err = null; break; }
+      await new Promise(function (r) { setTimeout(r, 700); });
     }
-    var ok = !!got && ((S.kind === 'labels' || S.kind === 'names') ? /[\u0600-\u06FF]/.test(got) : /</.test(got));
+    var ok = !!got && (S.kind === 'labels' || S.kind === 'names' ? /[\u0600-\u06FF]/.test(got) : /</.test(got));
     if (!ok) {
       parts[S.key] = '';
       log.push({ key: S.key, label: S.label, ms: Date.now() - t0, bytes: 0, ok: false, error: err || 'رد فاضي' });
