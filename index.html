@@ -375,9 +375,9 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   var ENGINE = 'https://text.pollinations.ai/openai';
   var PROVIDERS = {
     free: { label: 'المجاني (من غير مفتاح)', model: 'gpt-oss-20b', cooldown: true },
-    google: { label: 'Google AI Studio', model: 'gemini-2.0-flash' },
-    groq: { label: 'Groq', model: 'llama-3.3-70b-versatile' },
-    openrouter: { label: 'OpenRouter', model: 'qwen/qwen2.5-coder-32b-instruct:free' }
+    google: { label: 'Google AI Studio', model: 'gemini-3.5-flash-lite' },
+    groq: { label: 'Groq', model: 'openai/gpt-oss-120b' },
+    openrouter: { label: 'OpenRouter', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
   };
   var COOL = 45000;
   var RULES = [
