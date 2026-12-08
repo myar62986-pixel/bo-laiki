@@ -583,6 +583,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   function buildRequest(p, key, msgs) {
     if (p === 'proxy') {
       var one = msgs.map(function (m) { return m.content; }).join('\n\n');
+      if (one.length > 7800) one = one.slice(0, 2600) + '\n\n…(الكود القديم مقصوص عشان يبقى في المساحة)…\n\n' + one.slice(-5000);
       return {
         url: 'https://ai-proxy.body-ai.workers.dev',
         headers: { 'content-type': 'application/json' },
@@ -684,11 +685,14 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
           else if (r.status === 429 && wait > 120) kind = 'day';
           else if (r.status === 429) kind = 'minute';
           else if (r.status === 502) kind = 'quota';
+          else if (r.status === 413) kind = 'toolong';
           var pe;
           if (kind === 'day') {
             pe = new Error('خلصت طلبات البروكسي للنهارده. مش هيشتغل تاني غير بكرة' + (wait ? ' (بعد ' + arWait(wait) + ')' : '') + '.');
           } else if (kind === 'minute') {
             pe = new Error('البروكسي مسموح له بعدد طلبات في الدقيقة. فاضل ' + arWait(wait) + '.');
+          } else if (kind === 'toolong') {
+            pe = new Error('الطلب أطول من اللي البروكسي بيقبله (٨٠٠٠ حرف). قصّر المهمة أو ابعت تصحيح أقصر.');
           } else if (kind === 'quota') {
             pe = new Error('الموديلات مشغولة دلوقتي: ' + errText.slice(0, 320));
           } else {
@@ -833,7 +837,41 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     return out;
   }
 
+  /* لو الكود اتقطع في النص، الحكم لازم يقول كده بدل ما يعدّي */
+  function withTruncation(res, code) {
+    res = res || {};
+    var t = String(code || '').trim();
+    var cut = !(/<\/html>\s*$/i.test(t) || (t.indexOf('</html>') > -1 && t.indexOf('</body>') > -1));
+    if (!cut) return res;
+    var checks = (res.checks || []).slice();
+    var found = false;
+    checks = checks.map(function (c) {
+      if (c && c.name === 'code_complete') { found = true; return { name: 'code_complete', ar: 'الكود كامل', ok: false, detail: 'الكود مقطوع في النص' }; }
+      return c;
+    });
+    if (!found) checks.push({ name: 'code_complete', ar: 'الكود كامل', ok: false, detail: 'الكود مقطوع في النص' });
+    var failed = checks.filter(function (c) { return c.ok === false; });
+    return {
+      pass: false,
+      checks: checks,
+      failed: failed.map(function (f) { return f.name; }),
+      reason: 'فشل في ' + failed.length + ' من ' + checks.length + ' فحص؛ أول واحدة: ' + failed[0].ar + ' — ' + failed[0].detail,
+      unchecked: res.unchecked || 0
+    };
+  }
+
+  /* أي حاجة تفشل لازم تبان في جملة، مش سبينر بيلف للأبد */
   async function run(correction, auto) {
+    try { return await runInner(correction, auto); }
+    catch (e) {
+      S.tok = null; S.busy = false;
+      try { paintCd(); } catch (_) {}
+      status('#status', 'وقفت على مشكلة: ' + ((e && e.message) || e) + ' — جرّب تاني.', true);
+      return;
+    }
+  }
+
+  async function runInner(correction, auto) {
     if (S.busy) { flashBusy(); return; }
     var task = taskText();
     if (!task) { status('#status', 'اكتب المهمة الأول في الخانة اللي فوق.', true); return; }
