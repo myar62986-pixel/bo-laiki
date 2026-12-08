@@ -113,22 +113,8 @@ nav button.on{color:var(--acc);background:var(--bg)}
     </div>
 
     <div class="card">
-      <h2>مفتاحك (اختياري)</h2>
-      <p class="small dim">لو حطيت مفتاح من عندك، الصفحة بتكلم المزود على طول من تليفونك، والمفتاح بيتحفظ في تليفونك بس، ومش بيتبعت لأي حتة تانية. من غير مفتاح بنستخدم الخدمة المجانية (رد واحد كل 45 ثانية).</p>
-      <label for="prov">مين يجاوب؟</label>
-      <select id="prov">
-        <option value="proxy">بو لايكي — سريع</option>
-        <option value="free">المجاني (من غير مفتاح)</option>
-        <option value="google">Google AI Studio</option>
-        <option value="groq">Groq</option>
-        <option value="openrouter">OpenRouter</option>
-      </select>
-      <div id="keyRow" hidden>
-        <label for="key">المفتاح</label>
-        <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا">
-        <button class="btn plain" id="btnSaveKey" type="button">احفظ المفتاح على تليفوني</button>
-        <button class="btn plain" id="btnEraseKey" type="button" hidden>امسح المفتاح</button>
-      </div>
+      <h2>مين بيكتب الكود</h2>
+      <p class="small dim">بيكتبه موديل شغّال عندنا، من غير مفتاح ولا أي إعداد من عندك. تكتب طلبك وتدوس، خلاص.</p>
       <div id="who" class="small dim"></div>
     </div>
 
@@ -140,7 +126,7 @@ nav button.on{color:var(--acc);background:var(--bg)}
 
     <div class="card">
       <details><summary>مين بيكتب الكود وفين</summary>
-        <p class="small dim">gpt-oss-20b على خدمة مجانية مفتوحة، من غير مفتاح ولا كارت ولا سيرفر بتاعنا. الحد: رد واحد كل 45 ثانية، والصفحة فيها عدّاد.</p>
+        <p class="small dim">موديل gpt-oss-120b على Groq، شغّال على سيرفر بتاعنا. مفيش مفتاح ولا كارت عندك. لو اتأخر بيقولك، ولو الأول وقع بيجرّب موديل تاني لوحده.</p>
         <p class="small dim">الحكم بيشتغل جوه تليفونك في إطار مقفول ما يقدرش يلمس الصفحة دي.</p>
       </details>
     </div>
@@ -591,10 +577,8 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
 
   function keyName(p) { return 'bo_key_' + p; }
   function getKey(p) { return read(keyName(p)) || ''; }
-  function provider() {
-    var p = $('#prov') ? $('#prov').value : 'free';
-    return PROVIDERS[p] ? p : 'free';
-  }
+  /* مفيش اختيار للمستخدم: دايماً البروكسي بتاعنا. */
+  function provider() { return 'proxy'; }
 
   function buildRequest(p, key, msgs) {
     if (p === 'proxy') {
@@ -643,7 +627,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
 
   async function ask(msgs, tok) {
     var p = provider(), key = getKey(p);
-    if (p !== 'free' && !key) {
+    if (p !== 'free' && p !== 'proxy' && !key) {
       var e0 = new Error('مفيش مفتاح محفوظ لـ ' + PROVIDERS[p].label + '. الصق المفتاح واضغط احفظ.');
       e0.code = 'nokey';
       throw e0;
