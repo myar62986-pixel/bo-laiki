@@ -364,6 +364,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     'Build exactly what the TASK asks for. Do not build a counter page unless the TASK asks for one.',
     'Reply with the HTML file only: no explanation, no markdown fences.'
   ];
+  var REFERENCE = '<!DOCTYPE html> <html lang="ar" dir="rtl"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>اسم المنتج</title> <style> *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;color:#111;background:#fff;line-height:1.6} nav{display:flex;gap:18px;align-items:center;padding:16px 20px;border-bottom:1px solid #eee;font-size:15px} nav b{margin-inline-end:auto;font-size:17px} nav a{color:#111;text-decoration:none;min-height:44px;display:flex;align-items:center} .hero{padding:64px 20px;text-align:center} .hero h1{margin:0 0 12px;font-size:34px;line-height:1.25} .hero p{margin:0 auto 24px;max-width:30ch;color:#555} .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-size:17px} section{padding:48px 20px;border-top:1px solid #f0f0f0} section h2{margin:0 0 8px;font-size:24px} section p{margin:0;color:#555;max-width:40ch} footer{padding:32px 20px;border-top:1px solid #eee;color:#777;font-size:14px} </style> </head> <body> <nav><b>اسم المنتج</b><a href="#">نظرة</a><a href="#">السعر</a><a href="#">الدعم</a></nav> <div class="hero"><h1>عنوان كبير يقول فايدة واحدة</h1><p>سطرين قصيرين يوضحوا الفايدة بكلام بسيط.</p><a class="btn" href="#">اطلبه</a></div> <section><h2>قسم منتج</h2><p>جملتين عن القسم ده.</p></section> <section><h2>قسم تاني</h2><p>جملتين عن القسم ده.</p></section> <footer>حقوق 2026 · اسم المنتج</footer> </body> </html>';
   var HINTS = {
     page_renders: 'The page shows nothing. Write visible content in the body.',
     no_js_errors: 'Your JavaScript throws. Check every id you look up exists.',
@@ -484,7 +485,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       (extra ? '\n\nThe person also asked, in his own words (Arabic): ' + extra : '');
     var msg;
     if (!prev) {
-      msg = base;
+      msg = base + '\n\nSHAPE TO FOLLOW (structure and proportions only, write your own words for the TASK, do not copy this text):\n' + REFERENCE;
     } else {
       var failed = (prev.result.failed || []).map(function (n) {
         return '- ' + n + ': ' + detailOf(prev.result, n) + (HINTS[n] ? '\n  FIX: ' + HINTS[n] : '');
