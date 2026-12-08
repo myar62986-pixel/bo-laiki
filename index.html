@@ -412,8 +412,6 @@ var BO_SHELL_CSS = [
 ].join('\n');
 
 var BO_SECTION_PROMPTS = [
-  { key: 'rail', slot: 'rail', label: 'العمود الشمال', kind: 'labels',
-    ask: 'Reply with exactly five Arabic words for a social app side menu, separated by the | character, in this order: home, friends, groups, market, videos. Plain text only, no HTML, no numbering, nothing else.' },
   { key: 'stories', slot: 'stories', label: 'صف الستوريز', kind: 'html',
     ask: 'Write ONLY the inner HTML of a Facebook-style stories row: 5 divs class "story" each with a background photo from https://picsum.photos/seed/<unique word>/300/500 and a <span> name inside: أنا، محمد، سارة، كريم، نورا. No <html>, no <style>, no <script>, no inline sizes.' },
   { key: 'feed', slot: 'feed', label: 'بوست في النص', kind: 'html',
@@ -460,7 +458,7 @@ function boAssemble(parts, title) {
     '<div class="bar">' + boBarHtml() + '</div>' +
     '<div class="wrap">' +
     '<div class="card"><div class="stories">' + get('stories') + '</div></div>' +
-    '<div class="card rail">' + boRailHtml(get('rail')) + '</div>' +
+    '<div class="card rail">' + boRailHtml('') + '</div>' +
     '<div id="feed">' + get('feed') + '</div>' +
     '<div class="card right">' + get('right') + '</div>' +
     '</div></body></html>';
