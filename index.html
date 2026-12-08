@@ -362,7 +362,10 @@ var BO_ICONS = {
   menu: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E",
   groups: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='3'/%3E%3Cpath d='M6 20c0-3 2.7-5 6-5s6 2 6 5'/%3E%3C/svg%3E",
   market: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1 12H7L6 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E",
-  video: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='13' height='12' rx='3'/%3E%3Cpath d='M16 11l5-3v8l-5-3'/%3E%3C/svg%3E"
+  video: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='13' height='12' rx='3'/%3E%3Cpath d='M16 11l5-3v8l-5-3'/%3E%3C/svg%3E",
+  like: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3z'/%3E%3Cpath d='M7 11l4-7a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 16.7 21H7'/%3E%3C/svg%3E",
+  comment: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z'/%3E%3C/svg%3E",
+  share: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365676b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7'/%3E%3Cpath d='M12 16V3'/%3E%3Cpath d='M7 8l5-5 5 5'/%3E%3C/svg%3E"
 };
 var BO_RAIL_ICONS = ['home', 'friends', 'groups', 'market', 'video'];
 var BO_RAIL_DEFAULT = ['الصفحة الرئيسية', 'الأصدقاء', 'المجموعات', 'السوق', 'الفيديوهات'];
@@ -387,7 +390,9 @@ var BO_SHELL_CSS = [
 '.wrap>*{max-width:100%;min-width:0}',
 '.rail,.right{max-width:100%}',
 '.card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.1);margin:0 0 8px;overflow:hidden}',
-'.stories{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px}',
+'.stories{display:flex;gap:8px;overflow:visible;padding:8px 0 4px}',
+'.story{flex:0 0 calc((100% - 24px) / 4);height:180px;border-radius:10px;background:#dfe3e8 center/cover no-repeat;position:relative;overflow:hidden}',
+'.stories .story:nth-child(n+5){display:none}',
 '.story{flex:0 0 104px;height:180px;border-radius:10px;background:#dfe3e8 center/cover no-repeat;position:relative;overflow:hidden}',
 '.story span{position:absolute;bottom:6px;right:6px;left:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}',
 '.ph{display:flex;align-items:center;gap:8px;padding:10px 12px}',
@@ -398,7 +403,11 @@ var BO_SHELL_CSS = [
 '.pimg{display:block;width:100%;height:auto}',
 '.meta{display:flex;justify-content:space-between;padding:8px 12px;color:#65676b;font-size:13px}',
 '.acts{display:flex;border-top:1px solid #e4e6eb;padding:4px}',
-'.acts button{flex:1;height:44px;border:0;background:transparent;font-size:14px;color:#65676b;font-family:inherit}',
+'.acts button{flex:1;height:44px;border:0;background:transparent;font-size:14px;color:#65676b;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
+'.acts button::before{content:"";display:inline-block;width:20px;height:20px;background-repeat:no-repeat;background-position:center;background-size:20px 20px}',
+'.acts button:nth-child(1)::before{background-image:url("data:image/svg+xml,' + BO_ICONS.like + '")}',
+'.acts button:nth-child(2)::before{background-image:url("data:image/svg+xml,' + BO_ICONS.comment + '")}',
+'.acts button:nth-child(3)::before{background-image:url("data:image/svg+xml,' + BO_ICONS.share + '")}',
 '.cmt{display:flex;gap:8px;padding:6px 12px 10px}',
 '.cmt img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
 '.cmt .bub{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px}',
