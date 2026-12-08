@@ -640,7 +640,11 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     var req = buildRequest(p, key, msgs);
     var ctl = new AbortController();
     if (tok) tok.ctl = ctl;
-    var to = setTimeout(function () { ctl.abort(); }, 90000);
+    var limit = p === 'free' ? 150000 : 120000;
+    var to = setTimeout(function () { ctl.abort(); }, limit);
+    var slow = setTimeout(function () {
+      if (S.tok) status('#status', 'بيطول أكتر من العادي… استنى شوية، مش هنسيبه.');
+    }, 25000);
     try {
       var r = await fetch(req.url, {
         method: 'POST', headers: req.headers,
@@ -661,7 +665,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
       if (!String(txt).trim()) throw new Error('رد فاضي من ' + PROVIDERS[p].label);
       if (p === 'free') startCd();
       return strip(txt);
-    } finally { clearTimeout(to); }
+    } finally { clearTimeout(to); clearTimeout(slow); }
   }
 
   function checksHtml(res) {
