@@ -547,21 +547,35 @@ var BO_PRODUCT_PROMPTS = [
     ask: 'Reply with exactly three short Arabic pieces separated by the | character: a heading for the order section, one short sentence, and the button text. Plain text only, no HTML, nothing else.' }
 ];
 
-function boPieces(raw, n, defaults) {
+function boClip(x, max) {
+  var t = String(x || '').trim();
+  if (t.length <= max) return t;
+  var cut = t.slice(0, max);
+  var stop = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('؟'), cut.lastIndexOf('!'), cut.lastIndexOf('،'));
+  if (stop > max * 0.5) return cut.slice(0, stop).trim();
+  return cut.replace(/\s+\S*$/, '').trim();
+}
+
+/* كل خانة ليها حد أقصى: الموديل ساعات بيرجّع فقرة كاملة في مكان كلمة */
+function boPieces(raw, n, defaults, maxLens) {
   var t = String(raw || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/["'\u201c\u201d\u00ab\u00bb]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  var out = t.split(/[|،\n]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, n);
+  var out = t.split(/[|\n]+/).map(function (x) { return x.replace(/^[-•\s]+/, '').trim(); }).filter(Boolean).slice(0, n);
   for (var i = out.length; i < n; i++) out.push(defaults[i]);
-  return out;
+  return out.map(function (x, i) {
+    var max = (maxLens && maxLens[i]) || 140;
+    var v = boClip(x, max);
+    return v || defaults[i];
+  });
 }
 
 function boAssembleProduct(parts, title) {
   var get = function (k) { return String((parts && parts[k]) || ''); };
-  var h = boPieces(boLocalCurrency(get('heroWords')), 4, ['تجربة مختلفة', 'منتج يشتغل معاك', 'بساطة وقوة في حاجة واحدة.', 'ج.م 1,999']);
-  var c = boPieces(get('cta'), 3, ['اطلبه النهارده', 'التوصيل خلال يومين.', 'اطلب الآن']);
+  var h = boPieces(boLocalCurrency(get('heroWords')), 4, ['تجربة مختلفة', 'منتج يشتغل معاك', 'بساطة وقوة في حاجة واحدة.', 'ج.م 1,999'], [40, 70, 130, 22]);
+  var c = boPieces(get('cta'), 3, ['اطلبه النهارده', 'التوصيل خلال يومين.', 'اطلب الآن'], [50, 120, 22]);
   var feat = get('features');
   if (!/</.test(feat)) feat = '<div class="row"><h2>خفيف</h2><p>وزن أقل ومساحة أكبر.</p></div>';
   return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
@@ -635,8 +649,8 @@ var BO_GENERIC_PROMPTS = [
 
 function boAssembleGeneric(parts, title) {
   var get = function (k) { return String((parts && parts[k]) || ''); };
-  var h = boPieces(boLocalCurrency(get('head')), 3, ['موقعنا', 'صفحة بسيطة وسريعة', 'كل اللي تحتاجه في مكان واحد.']);
-  var e = boPieces(boLocalCurrency(get('end')), 3, ['ابدأ الآن', 'دوس تحت وخلّص في دقيقة.', 'ابدأ']);
+  var h = boPieces(boLocalCurrency(get('head')), 3, ['موقعنا', 'صفحة بسيطة وسريعة', 'كل اللي تحتاجه في مكان واحد.'], [26, 70, 130]);
+  var e = boPieces(boLocalCurrency(get('end')), 3, ['ابدأ الآن', 'دوس تحت وخلّص في دقيقة.', 'ابدأ'], [50, 120, 22]);
   var body = get('body');
   if (!/</.test(body)) body = '<div class="row"><h2>بسيط</h2><p>من غير خطوات زيادة.</p></div>';
   return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
