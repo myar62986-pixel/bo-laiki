@@ -354,7 +354,110 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   window.BoJudgeClient = { judge: judge, cancel: cancel, inject: inject };
 })();
 </script>
-<script>(function () {
+<script>/* بناء الصفحة على أجزاء: القشرة والـCSS في الكود، والموديل بيكتب جزء واحد في كل نداء */
+var BO_SHELL_CSS = [
+'*{box-sizing:border-box}',
+'html,body{margin:0;padding:0}',
+'body{background:#f0f2f5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;color:#050505;direction:rtl}',
+'a{color:#1877f2;text-decoration:none}',
+'.bar{position:fixed;top:0;right:0;left:0;height:56px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;padding:0 8px;z-index:9}',
+'.bar .logo{font-weight:800;color:#1877f2;font-size:22px;line-height:1}',
+'.bar .search{flex:1;min-width:0;height:44px;border-radius:18px;background:#f0f2f5;border:0;padding:0 12px;font-size:15px}',
+'.bar .ico{width:44px;height:44px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}',
+'.wrap{padding:64px 8px 24px}',
+'.card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.1);margin:0 0 8px;overflow:hidden}',
+'.stories{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px}',
+'.story{flex:0 0 104px;height:180px;border-radius:10px;background:#dfe3e8 center/cover no-repeat;position:relative;overflow:hidden}',
+'.story span{position:absolute;bottom:6px;right:6px;left:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}',
+'.ph{display:flex;align-items:center;gap:8px;padding:10px 12px}',
+'.ph img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}',
+'.ph b{font-size:15px}',
+'.ph small{color:#65676b;font-size:12px;display:block}',
+'.ptext{padding:0 12px 10px;font-size:15px;line-height:1.4}',
+'.pimg{display:block;width:100%;height:auto}',
+'.meta{display:flex;justify-content:space-between;padding:8px 12px;color:#65676b;font-size:13px}',
+'.acts{display:flex;border-top:1px solid #e4e6eb;padding:4px}',
+'.acts button{flex:1;height:44px;border:0;background:transparent;font-size:14px;color:#65676b;font-family:inherit}',
+'.cmt{display:flex;gap:8px;padding:6px 12px 10px}',
+'.cmt img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
+'.cmt .bub{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px}',
+'.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;color:#050505;font-size:15px;font-weight:600}',
+'.rail .sq{width:32px;height:32px;border-radius:8px;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:16px}',
+'.rail h3,.right h3{margin:0;padding:12px 12px 6px;font-size:15px;color:#65676b}',
+'.contact{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;font-size:15px}',
+'.contact img{width:32px;height:32px;border-radius:50%;object-fit:cover}',
+'img{max-width:100%}'
+].join('\n');
+
+var BO_SECTION_PROMPTS = [
+  { key: 'bar', slot: 'topbar', label: 'البار اللي فوق',
+    ask: 'Write ONLY the inner HTML of a fixed Facebook-style top bar for a social app called "بو لايكي": our own wordmark on the right (class "logo"), a search input (class "search", type=text, placeholder "ابحث في بو لايكي"), and three round icon buttons (class "ico") on the left for home, friends and menu. No <html>, no <style>, no <script>. Arabic.' },
+  { key: 'rail', slot: 'rail', label: 'العمود الشمال',
+    ask: 'Write ONLY the inner HTML of a Facebook-style left rail: an <h3>الأصدقاء</h3> and 5 links (a tag with class "sq" square icon span holding one emoji, then Arabic text): الصفحة الرئيسية، الأصدقاء، المجموعات، السوق، الفيديوهات. No <html>, no <style>, no <script>.' },
+  { key: 'stories', slot: 'stories', label: 'صف الستوريز',
+    ask: 'Write ONLY the inner HTML of a Facebook-style stories row: 5 divs class "story" each with a background photo from https://picsum.photos/seed/<unique word>/300/500 and a <span> name inside: أنا، محمد، سارة، كريم، نورا. No <html>, no <style>, no <script>.' },
+  { key: 'feed', slot: 'feed', label: 'بوست في النص',
+    ask: 'Write ONLY the inner HTML of ONE Facebook-style feed card (div class "card") containing: a header div class "ph" with avatar https://picsum.photos/seed/av1/80/80, name أحمد سمير, time "من ساعتين", a text div class "ptext" with one short Arabic sentence, an image class "pimg" from https://picsum.photos/seed/post1/600/400, a div class "meta" with "١٢٤ رياكشن" and "٣٢ تعليق", a div class "acts" with three buttons: أعجبني، تعليق، مشاركة, and a div class "cmt" with a comment bubble "تحفة والله". No <html>, no <style>, no <script>.' },
+  { key: 'right', slot: 'right', label: 'العمود اليمين',
+    ask: 'Write ONLY the inner HTML of a Facebook-style contacts column: <h3>جهات الاتصال</h3> and 5 divs class "contact" each with an avatar image from https://picsum.photos/seed/c<N>/64/64 and an Arabic name. No <html>, no <style>, no <script>.' }
+];
+
+function boAssemble(parts, title) {
+  var get = function (k) { return String((parts && parts[k]) || ''); };
+  return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>' + (title || 'بو لايكي') + '</title><style>' + BO_SHELL_CSS + '</style></head><body>' +
+    '<div class="bar">' + get('bar') + '</div>' +
+    '<div class="wrap">' +
+    '<div class="card"><div class="stories">' + get('stories') + '</div></div>' +
+    '<div class="card rail">' + get('rail') + '</div>' +
+    '<div id="feed">' + get('feed') + '</div>' +
+    '<div class="card right">' + get('right') + '</div>' +
+    '</div></body></html>';
+}
+if (typeof window !== 'undefined') { window.boAssemble = boAssemble; window.BO_SECTION_PROMPTS = BO_SECTION_PROMPTS; }
+
+/* يبني الصفحة جزء جزء: كل نداء صغير، والتجميع في الكود */
+function boStripFences(t) {
+  return String(t || '').replace(/^\s*```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+}
+
+async function boBuildPage(askFn, onStep, ctx) {
+  ctx = ctx || {};
+  var parts = {}, log = [];
+  for (var i = 0; i < BO_SECTION_PROMPTS.length; i++) {
+    var S = BO_SECTION_PROMPTS[i];
+    var t0 = Date.now();
+    var got = '', err = null;
+    try {
+      if (onStep) onStep('بنكتب ' + S.label + ' (' + (i + 1) + ' من ' + BO_SECTION_PROMPTS.length + ')…');
+      got = boStripFences(await askFn([
+        { role: 'system', content: 'You write one small HTML fragment for an Arabic right-to-left mobile page. Reply with raw HTML only: no markdown fences, no <html>, no <style>, no <script>, no explanation.' },
+        { role: 'user', content: S.ask + (ctx.correction ? ('\n\nملاحظة المستخدم: ' + ctx.correction) : '') }
+      ]));
+    } catch (e) {
+      err = String((e && e.message) || e);
+    }
+    var ok = !!got && /</.test(got);
+    if (!ok) {
+      parts[S.key] = '';
+      log.push({ key: S.key, label: S.label, ms: Date.now() - t0, bytes: 0, ok: false, error: err || 'رد فاضي' });
+      if (onStep) onStep('الجزء "' + S.label + '" مجاش، بنكمّل بالباقي.');
+      continue;
+    }
+    parts[S.key] = got;
+    log.push({ key: S.key, label: S.label, ms: Date.now() - t0, bytes: got.length, ok: true, error: null });
+  }
+  var missing = log.filter(function (l) { return !l.ok; }).map(function (l) { return l.label; });
+  var html = boAssemble(parts, ctx.title || 'بو لايكي');
+  if (missing.length) {
+    html = html.replace('</body>', '<div style="margin:8px;padding:10px;border-radius:8px;background:#fff3cd;color:#664d03;font-size:13px">أجزاء مجتش المرة دي: ' + missing.join('، ') + '</div></body>');
+  }
+  return { html: html, parts: parts, log: log, missing: missing };
+}
+if (typeof window !== 'undefined') { window.boBuildPage = boBuildPage; }
+
+(function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -895,6 +998,49 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     var t0 = Date.now();
     status('#status', 'بيكتب…');
     var code;
+    /* لو الطلب صفحة شبه فيسبوك: بنبنيها جزء جزء بدل ما نطلبها كلها في رد واحد */
+    var wantsPage = /فيسبوك|facebook|سوشيال|شبكة اجتماعية|ستوريز|فيد/i.test(task);
+    if (!prev && wantsPage && typeof boBuildPage === 'function') {
+      var built;
+      try {
+        built = await boBuildPage(
+          function (msgs) { return ask(msgs, tok); },
+          function (msg) { if (!tok.dead) status('#status', msg); },
+          { title: 'بو لايكي', correction: correction }
+        );
+      } catch (e) {
+        if (tok.dead) return;
+        endRun(tok);
+        status('#status', 'البناء وقف: ' + ((e && e.message) || e) + ' — جرّب تاني.', true);
+        return;
+      }
+      if (tok.dead) return;
+      code = built.html;
+      S.parts = built.log;
+      if (built.missing.length) status('#status', 'أجزاء مجتش: ' + built.missing.join('، ') + ' — بنحكم على اللي وصل.');
+      var secsB = Math.round((Date.now() - t0) / 100) / 10;
+      status('#status', 'بنشغّل الحكم…');
+      $('#verdictCard').hidden = false;
+      $('#verdictHead').innerHTML = '<div class="verdict"><span class="dot"></span>بيتفحص…</div>';
+      var resB;
+      try { resB = await BoJudgeClient.judge(judgeHost(), code, { width: 412, height: 915, spec: specFor() }); }
+      catch (e) { if (!tok.dead) { endRun(tok); status('#status', 'الحكم اتوقف. جرّب تاني.', true); } return; }
+      if (tok.dead || !resB) return;
+      resB = withTruncation(resB, code);
+      preview($('#frameHost'), code);
+      var atB = { n: 1, code: code, result: resB, correction: correction || '', secs: secsB, parts: built.log };
+      S.attempts.unshift(atB);
+      store('bo_att', JSON.stringify(S.attempts.slice(0, 3)));
+      status('#status', '');
+      showVerdict(resB, atB, '#verdictHead', '#checks', '#frameHost');
+      $('#fixCard').hidden = false;
+      $('#btnDownloadPass').hidden = !resB.pass;
+      $('#btnDownloadPass').onclick = function () { download(atB.code, 'bolaki.html'); };
+      renderAttempts();
+      startCd();
+      endRun(tok);
+      return;
+    }
     try { code = await ask(messages(prev, correction), tok); }
     catch (e) {
       if (tok.dead) return;
