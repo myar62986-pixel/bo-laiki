@@ -26,6 +26,7 @@ p{margin:10px 0}
 .dim{color:var(--dim)}
 .small{font-size:15px;line-height:1.65}
 textarea{display:block;width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px;line-height:1.7;min-height:60px}
+select,input[type=password]{display:block;width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px;min-height:48px}
 textarea#mycode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.6;min-height:320px;white-space:pre;overflow:auto;direction:ltr;text-align:left}
 .btn{display:block;width:100%;min-height:54px;margin-top:12px;border:1px solid var(--acc);border-radius:12px;background:var(--acc);color:#fff;font-family:inherit;font-size:18px;font-weight:600;padding:12px 14px;cursor:pointer}
 .btn.plain{background:transparent;color:var(--txt);border-color:var(--line)}
@@ -108,6 +109,25 @@ nav button.on{color:var(--acc);background:var(--bg)}
       <h2>المحاولات</h2>
       <p class="small dim" id="attemptsSummary"></p>
       <div id="attempts"></div>
+    </div>
+
+    <div class="card">
+      <h2>مفتاحك (اختياري)</h2>
+      <p class="small dim">لو حطيت مفتاح من عندك، الصفحة بتكلم المزود على طول من تليفونك، والمفتاح بيتحفظ في تليفونك بس، ومش بيتبعت لأي حتة تانية. من غير مفتاح بنستخدم الخدمة المجانية (رد واحد كل 45 ثانية).</p>
+      <label for="prov">مين يجاوب؟</label>
+      <select id="prov">
+        <option value="free">المجاني (من غير مفتاح)</option>
+        <option value="google">Google AI Studio</option>
+        <option value="groq">Groq</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+      <div id="keyRow" hidden>
+        <label for="key">المفتاح</label>
+        <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا">
+        <button class="btn plain" id="btnSaveKey" type="button">احفظ المفتاح على تليفوني</button>
+        <button class="btn plain" id="btnEraseKey" type="button" hidden>امسح المفتاح</button>
+      </div>
+      <div id="who" class="small dim"></div>
     </div>
 
     <div class="card">
@@ -352,6 +372,12 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var ENGINE = 'https://text.pollinations.ai/openai';
+  var PROVIDERS = {
+    free: { label: 'المجاني (من غير مفتاح)', model: 'gpt-oss-20b', cooldown: true },
+    google: { label: 'Google AI Studio', model: 'gemini-2.0-flash' },
+    groq: { label: 'Groq', model: 'llama-3.3-70b-versatile' },
+    openrouter: { label: 'OpenRouter', model: 'qwen/qwen2.5-coder-32b-instruct:free' }
+  };
   var COOL = 45000;
   var RULES = [
     'Write ONE self-contained HTML file: no external files, no libraries, no CDN.',
@@ -560,86 +586,81 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     if (!S.cdTimer && left() > 0) S.cdTimer = setInterval(paintCd, 1000);
   }
 
+  function keyName(p) { return 'bo_key_' + p; }
+  function getKey(p) { return read(keyName(p)) || ''; }
+  function provider() {
+    var p = $('#prov') ? $('#prov').value : 'free';
+    return PROVIDERS[p] ? p : 'free';
+  }
+
+  function buildRequest(p, key, msgs) {
+    if (p === 'free') {
+      return {
+        url: ENGINE, headers: { 'content-type': 'application/json' },
+        body: { model: 'openai', messages: msgs, temperature: 0.35, seed: Math.floor(Math.random() * 1000000000), nonce: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }
+      };
+    }
+    if (p === 'google') {
+      var sys = msgs[0].content, user = msgs.slice(1).map(function (m) { return m.content; }).join('\n\n');
+      return {
+        url: 'https://generativelanguage.googleapis.com/v1beta/models/' + PROVIDERS.google.model + ':generateContent',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: { system_instruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.35 } }
+      };
+    }
+    var url = p === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+    return {
+      url: url,
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: { model: PROVIDERS[p].model, messages: msgs, temperature: 0.35 }
+    };
+  }
+
+  function parseResp(p, j) {
+    if (p === 'google') {
+      var c = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+      return c ? c.map(function (x) { return x.text || ''; }).join('') : '';
+    }
+    return (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  }
+
+  function whoSays() {
+    var p = provider(), w = $('#who');
+    if (w) w.textContent = 'بيجاوب: ' + PROVIDERS[p].label + (p === 'free' ? '' : ' · ' + PROVIDERS[p].model);
+  }
+
   async function ask(msgs, tok) {
+    var p = provider(), key = getKey(p);
+    if (p !== 'free' && !key) {
+      var e0 = new Error('مفيش مفتاح محفوظ لـ ' + PROVIDERS[p].label + '. الصق المفتاح واضغط احفظ.');
+      e0.code = 'nokey';
+      throw e0;
+    }
+    var req = buildRequest(p, key, msgs);
     var ctl = new AbortController();
     if (tok) tok.ctl = ctl;
-    var to = setTimeout(function () { ctl.abort(); }, 70000);
+    var to = setTimeout(function () { ctl.abort(); }, 90000);
     try {
-      var r = await fetch(ENGINE, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.35, seed: Math.floor(Math.random() * 1000000000), nonce: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }),
-        signal: ctl.signal
+      var r = await fetch(req.url, {
+        method: 'POST', headers: req.headers,
+        body: JSON.stringify(req.body), signal: ctl.signal
       });
+      var j = null;
+      try { j = await r.json(); } catch (e) {}
       if (!r.ok) {
-        var e = new Error(r.status === 402 ? 'الخدمة المجانية قالت: رد واحد كل 45 ثانية' : ('رد بـ ' + r.status));
+        var raw = (j && j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
+        var msg = (p === 'free' && r.status === 402)
+          ? 'الخدمة المجانية قالت: رد واحد كل 45 ثانية'
+          : (PROVIDERS[p].label + ' رفض الطلب: ' + String(raw).slice(0, 220));
+        var e = new Error(msg);
         e.code = r.status;
         throw e;
       }
-      var j = await r.json();
-      var txt = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-      if (!txt.trim()) throw new Error('رد فاضي');
-      startCd();
+      var txt = parseResp(p, j);
+      if (!String(txt).trim()) throw new Error('رد فاضي من ' + PROVIDERS[p].label);
+      if (p === 'free') startCd();
       return strip(txt);
     } finally { clearTimeout(to); }
-  }
-
-  /* لو الرد جه مقطوع، بنطلب منه يكمّل من مكانه، بحد أقصى 3 مرات */
-  function continueMsgs(code) {
-    var sys = 'You write one self-contained HTML file. Reply with raw text only, no markdown fences, no explanation.';
-    var user = 'This HTML file was cut off before it finished (there is no </html> at the end).\n' +
-      'Continue it from EXACTLY the point where it stopped. Reply with only the remaining raw text: no repetition of what you already wrote, no fences, no explanation.\n\n' +
-      '--- END OF THE FILE SO FAR ---\n' + String(code).slice(-900);
-    return [{ role: 'system', content: sys }, { role: 'user', content: user }];
-  }
-
-  function stitch(a, b) {
-    var t = String(b || '').trim();
-    var m = t.match(/```(?:html)?\s*([\s\S]*?)```/);
-    if (m) t = m[1].trim();
-    if (/^<!DOCTYPE/i.test(t) || /^<html/i.test(t)) return t;
-    return String(a) + t;
-  }
-
-  async function completeCode(code, tok) {
-    var tries = 0;
-    while (codeComplete(code) && tries < 3) {
-      if (tok && tok.dead) return code;
-      tries++;
-      while (left() > 0 && !(tok && tok.dead)) {
-        status('#status', 'الرد جه مقطوع. بنستنى الخدمة المجانية ' + Math.ceil(left() / 1000) + ' ثانية وبعدين نطلب منه يكمّل…');
-        await new Promise(function (r) { setTimeout(r, 1000); });
-      }
-      if (tok && tok.dead) return code;
-      status('#status', 'بيكمّل الملف من مكان ما وقف… (' + tries + ' من 3)');
-      var cont;
-      try { cont = await ask(continueMsgs(code), tok); }
-      catch (e) { break; }
-      var next = stitch(code, cont);
-      if (next === code) break;
-      code = next;
-    }
-    return code;
-  }
-
-  /* الموديل ساعات بيقف قبل ما يخلص، فالملف بييجي مقطوع */
-  function codeComplete(code) {
-    var c = String(code || '');
-    if (!/<\/html>\s*$/i.test(c)) return 'الملف مقطوع: مفيش </html> في الآخر';
-    var open = (c.match(/<script\b/gi) || []).length, close = (c.match(/<\/script>/gi) || []).length;
-    if (open > close) return 'الملف مقطوع: فيه ' + open + ' <script> و' + close + ' <' + '/script>';
-    return '';
-  }
-
-  function withTruncation(res, code) {
-    var why = codeComplete(code);
-    if (!why) return res;
-    var checks = (res.checks || []).slice();
-    checks.unshift({ name: 'code_complete', ar: 'الكود كامل مش مقطوع', ok: false, detail: why, neutral: false });
-    var failed = checks.filter(function (c) { return c.ok === false; }).map(function (c) { return c.name; });
-    return {
-      pass: false, checks: checks, failed: failed, unchecked: res.unchecked || 0,
-      reason: 'فشل في ' + failed.length + ' من ' + checks.length + ' فحص؛ أول واحدة: الكود كامل مش مقطوع — ' + why
-    };
   }
 
   function checksHtml(res) {
@@ -731,7 +752,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     var task = taskText();
     if (!task) { status('#status', 'اكتب المهمة الأول في الخانة اللي فوق.', true); return; }
     if (read('bo_task') !== task) { S.attempts = []; store('bo_task', task); renderAttempts(); }
-    if (left() > 0) { status('#status', 'استنى ' + Math.ceil(left() / 1000) + ' ثانية.', true); return; }
+    if (provider() === 'free' && left() > 0) { status('#status', 'استنى ' + Math.ceil(left() / 1000) + ' ثانية.', true); return; }
     var tok = beginRun();
     var prev = S.attempts[0] || null;
     var t0 = Date.now();
@@ -773,7 +794,7 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     /* لو الفشل الوحيد غلط جافاسكريبت، بنصلحه مرة واحدة تلقائياً بدل ما نستنى المستخدم */
     if (!res.pass && !auto && !correction && (res.failed || []).length === 1 && res.failed[0] === 'no_js_errors') {
       var fixText = 'الحكم شغّل الصفحة في متصفح حقيقي ولقى غلط جافاسكريبت: ' + detailOf(res, 'no_js_errors') + ' — صلّحه وخلي الصفحة تشتغل من غير أخطاء.';
-      while (left() > 0) {
+      while (provider() === 'free' && left() > 0) {
         status('#status', 'بنستنى الخدمة المجانية ' + Math.ceil(left() / 1000) + ' ثانية وبعدين نصلّح غلط الجافاسكريبت تلقائياً…');
         await new Promise(function (r) { setTimeout(r, 1000); });
       }
@@ -818,6 +839,38 @@ const TAG = arg(&#x27;tag&#x27;, &#x27;run1&#x27;);</pre>
     [].forEach.call(document.querySelectorAll('nav button'), function (b) {
       b.onclick = function () { view(b.getAttribute('data-view')); };
     });
+    var provSel = $('#prov');
+    function paintKey() {
+      var p = provider();
+      if (provSel) provSel.value = p;
+      var has = !!getKey(p);
+      var ki = $('#key');
+      if (ki) { ki.value = ''; ki.disabled = has; ki.placeholder = has ? 'المفتاح محفوظ على تليفونك' : 'الصق المفتاح هنا'; }
+      var save = $('#btnSaveKey'), erase = $('#btnEraseKey'), row = $('#keyRow');
+      if (row) row.hidden = (p === 'free');
+      if (save) save.hidden = has || p === 'free';
+      if (erase) erase.hidden = !has;
+      whoSays();
+    }
+    if (provSel) provSel.onchange = function () { store('bo_prov', provider()); paintKey(); paintCd(); };
+    if ($('#btnSaveKey')) $('#btnSaveKey').onclick = function () {
+      var p = provider(), v = ($('#key').value || '').trim();
+      if (p === 'free') return;
+      if (!v) { status('#status', 'الصق المفتاح الأول.', true); return; }
+      store(keyName(p), v);
+      paintKey();
+      status('#status', 'المفتاح اتحفظ على تليفونك بس، ومش بيتبعت لحاجة غير ' + PROVIDERS[p].label + '.');
+    };
+    if ($('#btnEraseKey')) $('#btnEraseKey').onclick = function () {
+      var p = provider();
+      try { localStorage.removeItem(keyName(p)); } catch (e) {}
+      paintKey();
+      status('#status', 'المفتاح اتمسح من التليفون.');
+    };
+    var savedProv = read('bo_prov');
+    if (savedProv && PROVIDERS[savedProv] && provSel) provSel.value = savedProv;
+    paintKey();
+
     renderCheckList();
     var clTimer = null;
     function laterChecks() { if (clTimer) clearTimeout(clTimer); clTimer = setTimeout(function () { clTimer = null; renderCheckList(); }, 450); }
